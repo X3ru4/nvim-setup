@@ -38,7 +38,6 @@ local function get_bufdata()
 end
 
 local TabsLength = 0
-local BlCurrentContextIdx = 1
 local BlUpdate = true
 local BlCache = ''
 local function Buffers()
@@ -47,49 +46,6 @@ local function Buffers()
 	end
 	local bufdata = get_bufdata()
 	local contexts = {}
-	local cumul_length, start_pos = 0, 0
-	for idx, chunk in ipairs(bufdata) do
-		local context = table.concat({
-			' ',
-			chunk.unique or '',
-			chunk.tail or '',
-			vim.bo[chunk.buf].modified and '[+]' or '',
-			' ',
-		})
-		contexts[idx] = context
-		if chunk.current then
-			BlCurrentContextIdx = idx
-			start_pos = cumul_length + 1
-		end
-		cumul_length = cumul_length + #context
-	end
-
-	local line = table.concat(contexts)
-	local width = vim.o.columns - TabsLength
-	local truncated = start_pos < #line - width
-	BlCache = ''
-
-	local length = 0
-	for idx, context in ipairs(contexts) do
-		local modified = vim.bo[bufdata[idx].buf].modified
-		local primary_hl = bufdata[idx].current and 'TabLineBufferCurrent' or 'TabLineBuffer'
-		local accent_hl = bufdata[idx].current and 'TabLineBufferCurrentModified' or 'TabLineBufferModified'
-		local hl = '%#' .. primary_hl .. '#' .. (modified and '%$' .. accent_hl .. '$' or '')
-		if truncated then
-			if idx >= BlCurrentContextIdx then
-				length = length + #context
-				if length < width then
-					BlCache = BlCache .. hl .. context
-				else
-					BlCache = BlCache .. hl .. context:sub(1, #context - (length - width))
-					break
-				end
-			end
-		else
-			BlCache = BlCache .. hl .. context
-		end
-	end
-
 	BlCache = BlCache .. '%*'
 	BlUpdate = false
 	return BlCache
@@ -131,7 +87,8 @@ local function Tabs()
 end
 
 local function TabLine()
-	return Buffers() .. '%=' .. Tabs()
+	local tabs = Tabs()
+	return Buffers() .. '%=' .. tabs
 end
 
 local augroup = api.nvim_create_augroup('TabLineAG', { clear = true })

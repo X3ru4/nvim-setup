@@ -1,6 +1,6 @@
 local api = vim.api
 local augroup = api.nvim_create_augroup('MyInput', { clear = true })
-local min_width = 0.6
+local min_width = 25
 
 local function close(win)
 	if api.nvim_win_is_valid(win) then
@@ -21,12 +21,11 @@ vim.ui.input = function(opts, on_confirm)
 	opts = opts or {}
 
 	local buf = api.nvim_create_buf(false, true)
-	local width = math.ceil(vim.o.columns * min_width)
 	win = api.nvim_open_win(buf, true, {
 		relative = 'cursor',
 		title = ' 󰌌 Input ',
 		title_pos = 'left',
-		width = width,
+		width = min_width,
 		height = 1,
 		row = 1,
 		col = 0,
@@ -67,7 +66,7 @@ api.nvim_create_autocmd({ 'TextChanged', 'TextChangedI' }, {
 		if line_width >= width then
 			api.nvim_win_resize(ev.win, width + 1, -1)
 		else
-			api.nvim_win_resize(ev.win, math.max(math.ceil(vim.o.columns * min_width), line_width + 1), -1)
+			api.nvim_win_resize(ev.win, math.max(min_width, line_width + 1), -1)
 		end
 	end,
 })
