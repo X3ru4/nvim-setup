@@ -1,4 +1,4 @@
-local dia = vim.diagnostic
+local diagnostic = vim.diagnostic
 local lsp = vim.lsp
 local km = vim.keymap
 
@@ -31,7 +31,7 @@ km.set('n', 'K', function()
 	})
 end, { desc = 'Signature help' })
 km.set('n', '<C-j>', function()
-	dia.open_float(nil, {
+	diagnostic.open_float(nil, {
 		close_events = close_events,
 		title = '  Diagnostics ',
 		title_pos = 'center',
@@ -43,32 +43,19 @@ km.del({ 'n', 'x' }, 'gra') -- "gra" (Normal and Visual mode) is mapped to lsp.b
 km.del('n', 'grx') -- "grx" is mapped to lsp.codelens.run()
 
 km.set({ 'n', 'x' }, '[e', function()
-	dia.jump({ severity = dia.severity.ERROR, count = -1 })
+	diagnostic.jump({ severity = diagnostic.severity.ERROR, count = -1 * vim.v.count1 })
 end, { desc = 'Goto previous ERROR' })
 km.set({ 'n', 'x' }, ']e', function()
-	dia.jump({ severity = dia.severity.ERROR, count = 1 })
+	diagnostic.jump({ severity = diagnostic.severity.ERROR, count = vim.v.count1 })
 end, { desc = 'Goto next ERROR' })
 km.set({ 'n', 'x' }, '[w', function()
-	dia.jump({ severity = dia.severity.WARN, count = -1 })
+	diagnostic.jump({ severity = diagnostic.severity.WARN, count = -1 * vim.v.count1 })
 end, { desc = 'Goto previous WARN' })
 km.set({ 'n', 'x' }, ']w', function()
-	dia.jump({ severity = dia.severity.WARN, count = 1 })
+	diagnostic.jump({ severity = diagnostic.severity.WARN, count = vim.v.count1 })
 end, { desc = 'Goto next WARN' })
 
-local signs = {
-	[dia.severity.ERROR] = '',
-	[dia.severity.WARN] = '',
-	[dia.severity.INFO] = '',
-	[dia.severity.HINT] = '󱠂',
-}
-local signs_hl = {
-	[dia.severity.ERROR] = 'DiagnosticSignError',
-	[dia.severity.WARN] = 'DiagnosticSignWarn',
-	[dia.severity.INFO] = 'DiagnosticSignInfo',
-	[dia.severity.HINT] = 'DiagnosticSignHint',
-}
-
-dia.config({
+diagnostic.config({
 	virtual_text = {
 		prefix = '●',
 		suffix = '',
@@ -77,12 +64,6 @@ dia.config({
 	float = {
 		source = 'if_many',
 		header = '',
-		prefix = function(opts)
-			return ' ' .. signs[opts.severity] .. ' ', signs_hl[opts.severity]
-		end,
 	},
 	update_in_insert = false,
-	signs = {
-		text = signs,
-	},
 })
