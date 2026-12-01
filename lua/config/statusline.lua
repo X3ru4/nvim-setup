@@ -75,7 +75,7 @@ local function StatusLine()
 		'%$StatusLineRO$',
 		vim.bo.filetype == 'help' and '%h' or '%r',
 		' %* ',
-		vim.diagnostic.status(0):gsub(':', ' '),
+		vim.diagnostic.status(0),
 		' %=%#StatusLineB1#▏%#(',
 		LspActive(),
 		Macro(),
