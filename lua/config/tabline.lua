@@ -17,12 +17,13 @@ local function get_bufdata()
 			name = bufname,
 			tail = bufname ~= '' and vim.fn.fnamemodify(bufname, ':t') or '[No Name]',
 			head = vim.fn.fnamemodify(bufname, ':h:t'),
+			unique = '',
 		})
 	end
 	for idx1, chunk1 in ipairs(data) do
-		if not data[idx1].unique and chunk1.name ~= '' then
+		if #data[idx1].unique > 0 and chunk1.name ~= '' then
 			for idx2, chunk2 in ipairs(data) do
-				if idx1 ~= idx2 and not data[idx2].unique and chunk1.tail == chunk2.tail then
+				if idx1 ~= idx2 and #data[idx2].unique > 0 and chunk1.tail == chunk2.tail then
 					if chunk1.head == chunk2.head then
 						data[idx1].unique = vim.fn.pathshorten(vim.fn.fnamemodify(chunk1.name, ':~:h')) .. '/'
 						data[idx2].unique = vim.fn.pathshorten(vim.fn.fnamemodify(chunk2.name, ':~:h')) .. '/'
@@ -37,18 +38,85 @@ local function get_bufdata()
 	return data
 end
 
-local TabsLength = 0
-local BlUpdate = true
-local BlCache = ''
+local TabsWidth = 0
+local B = {
+	update = true,
+	str = '',
+	start_idx = 1,
+	end_idx = 1,
+	current_idx = 1,
+	started = false,
+}
 local function Buffers()
-	if not BlUpdate then
-		return BlCache
+	if not B.update then
+		return B.str
 	end
 	local bufdata = get_bufdata()
-	local contexts = {}
-	BlCache = BlCache .. '%*'
-	BlUpdate = false
-	return BlCache
+	local contents = {}
+	local widths = {}
+	local max_width = vim.o.columns + TabsWidth
+
+	for idx, data in ipairs(bufdata) do
+		local content = ' ' .. data.unique .. data.tail .. (vim.bo[data.buf].modified and '[+]' or '') .. ' '
+		contents[idx] = content
+		widths[idx] = vim.fn.strdisplaywidth(content)
+		if data.current then
+			B.current_idx = idx
+		end
+	end
+
+	B.start_idx = math.min(B.start_idx, #widths)
+	B.end_idx = math.min(B.end_idx, #widths)
+
+	if not B.started or B.current_idx < B.start_idx or B.current_idx > B.end_idx then
+		if not B.started or B.current_idx > B.end_idx then
+			local i, l = B.start_idx, 0
+			while i < #widths and l + widths[i] < max_width do
+				l = l + widths[i]
+				i = i + 1
+			end
+
+			B.end_idx = B.current_idx > i and B.current_idx or i
+
+			local rev_i, rev_l = B.end_idx, 0
+			while rev_i > 0 and rev_l + widths[rev_i] < max_width do
+				rev_l = rev_l + widths[rev_i]
+				rev_i = rev_i - 1
+			end
+			B.start_idx = rev_i
+		end
+		if B.current_idx < B.start_idx then
+			B.start_idx = B.current_idx
+			local i, l = B.start_idx, 0
+			while i < #widths and l < max_width do
+				l = l + widths[i]
+				i = i + 1
+			end
+			B.end_idx = i
+		end
+	end
+	B.started = true
+
+	B.str = ''
+
+	local idx = B.start_idx
+	local len = 0
+	while idx <= B.end_idx do
+		len = len + widths[idx]
+		local content = contents[idx]
+		local primary_hl = bufdata[idx].current and 'TabLineBufferCurrent' or 'TabLineBuffer'
+		local accent_hl = vim.bo[bufdata[idx].buf].modified and '%$TabLineBufferModified$' or ''
+		local hl = '%#' .. primary_hl .. '#' .. accent_hl
+		if len > max_width and B.current_idx < B.end_idx then
+			content = vim.fn.strcharpart(content, 0, widths[idx] - (len - max_width))
+		end
+		B.str = B.str .. hl .. content
+		idx = idx + 1
+	end
+
+	B.str = B.str .. '%*'
+	B.update = false
+	return B.str
 end
 
 local TabsUpdate = true
@@ -59,12 +127,12 @@ local function Tabs()
 	end
 	local tabs = api.nvim_list_tabpages()
 	if #tabs < 2 then
-		TabsLength = 0
+		TabsWidth = 0
 		return ''
 	end
 	local current_tab = api.nvim_get_current_tabpage()
 	TabsCache = ''
-	TabsLength = 0
+	TabsWidth = 0
 	for _, tab in ipairs(tabs) do
 		local tabnr = api.nvim_tabpage_get_number(tab)
 		local tabnr_str = tostring(tabnr)
@@ -80,7 +148,7 @@ local function Tabs()
 			tabnr_str,
 			' %T',
 		})
-		TabsLength = TabsLength + #tostring(tab) + 2
+		TabsWidth = TabsWidth + #tostring(tab) + 2
 	end
 	TabsCache = TabsCache .. '%*'
 	return TabsCache
@@ -95,14 +163,14 @@ local augroup = api.nvim_create_augroup('TabLineAG', { clear = true })
 api.nvim_create_autocmd({ 'BufEnter', 'BufLeave' }, {
 	group = augroup,
 	callback = function()
-		BlUpdate = true
+		B.update = true
 	end,
 })
 api.nvim_create_autocmd('OptionSet', {
 	group = augroup,
 	pattern = 'modified',
 	callback = function()
-		BlUpdate = true
+		B.update = true
 		vim.cmd.redrawtabline()
 	end,
 })
@@ -110,6 +178,8 @@ api.nvim_create_autocmd({ 'TabNew', 'TabClosed', 'TabEnter', 'TabMoved' }, {
 	group = augroup,
 	callback = function()
 		TabsUpdate = true
+		B.update = true
+		vim.cmd.redrawtabline()
 	end,
 })
 
@@ -120,7 +190,6 @@ hl.add_hook(function()
 	hl.set('TabLineBuffer', { fg = fill.fg, bg = fill.bg })
 	hl.set('TabLineBufferCurrent', { fg = tabline.fg, bg = hl.getbg('TabLineSel') })
 	hl.set('TabLineBufferModified', { fg = hl.getfg('Changed') })
-	hl.set('TabLineBufferCurrentModified', { fg = hl.getfg('Changed'), bg = hl.getbg() })
 	hl.set('TabLineTab', { link = 'Normal' })
 	hl.set('TabLineTabCurrent', { fg = hl.getfg('Added'), bold = true, reverse = true })
 	hl.set('TabLineTabSep', { fg = tabline.fg })
