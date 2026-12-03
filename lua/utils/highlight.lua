@@ -9,10 +9,19 @@ M.data = {
 	[1] = {},
 	---@type [string, function]
 	__callbacks = {},
+	__cache = {
+		get = {},
+	},
 }
 
-function M.get(name)
-	return api.nvim_get_hl(0, { name = name, link = false })
+function M.get(name, no_cache)
+	if no_cache then
+		return api.nvim_get_hl(0, { name = name, link = false })
+	end
+	if not M.data.__cache.get[name] then
+		M.data.__cache.get[name] = api.nvim_get_hl(0, { name = name, link = false })
+	end
+	return M.data.__cache.get[name]
 end
 
 function M.getfg(name)
