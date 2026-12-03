@@ -193,14 +193,12 @@ api.nvim_create_autocmd({ 'TabNew', 'TabClosed', 'TabEnter', 'TabMoved' }, {
 
 local hl = require('utils.highlight')
 hl.add_hook(function()
-	local fill = hl.get('TabLineFill')
-	local tabline = hl.get('TabLine')
-	hl.set('TabLineBuffer', { fg = fill.fg, bg = fill.bg })
-	hl.set('TabLineBufferCurrent', { fg = tabline.fg, bg = hl.getbg('TabLineSel') })
+	hl.set('TabLineBuffer', { fg = hl.get('TabLineFill').fg, bg = hl.get('TabLineFill').bg })
+	hl.set('TabLineBufferCurrent', { fg = hl.get('TabLine').fg, bg = hl.getbg('TabLineSel') })
 	hl.set('TabLineBufferModified', { fg = hl.getfg('Changed') })
 	hl.set('TabLineTab', { link = 'Normal' })
 	hl.set('TabLineTabCurrent', { fg = hl.getfg('Added'), bold = true, reverse = true })
-	hl.set('TabLineTabSep', { fg = tabline.fg })
+	hl.set('TabLineTabSep', { fg = hl.get('TabLine').fg })
 end, true)
 
 return TabLine
