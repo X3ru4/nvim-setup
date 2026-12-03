@@ -168,7 +168,7 @@ local function TabLine()
 end
 
 local augroup = api.nvim_create_augroup('TabLineAG', { clear = true })
-api.nvim_create_autocmd({ 'BufEnter', 'BufLeave' }, {
+api.nvim_create_autocmd({ 'BufEnter', 'BufLeave', 'BufFilePre' }, {
 	group = augroup,
 	callback = function()
 		B.update = true
