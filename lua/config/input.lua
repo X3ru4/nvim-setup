@@ -33,13 +33,14 @@ vim.ui.input = function(opts, on_confirm)
 	})
 	vim.cmd.startinsert()
 
+	vim.bo[buf].bufhidden = 'delete'
 	vim.wo[win].statuscolumn = '%#Title#' .. (opts.prompt or '> ') .. '%*'
 	vim.wo[win].winfixbuf = true
 	vim.wo[win].wrap = true
 
 	if opts.default then
 		api.nvim_buf_set_lines(buf, 0, -1, false, { opts.default })
-		api.nvim_win_set_cursor(win, { 1, vim.fn.strchars(opts.default) })
+		api.nvim_win_set_cursor(win, { 1, vim.fn.strcharlen(opts.default) })
 	end
 
 	local map = vim.keymap.set
