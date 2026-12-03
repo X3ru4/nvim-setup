@@ -7,16 +7,13 @@ local function list_buf()
 end
 
 local function get_bufdata()
-	local current_buf = api.nvim_get_current_buf()
 	local data = {}
 	for _, buf in ipairs(list_buf()) do
 		local bufname = api.nvim_buf_get_name(buf)
 		table.insert(data, {
 			buf = buf,
-			current = buf == current_buf,
 			name = bufname,
 			tail = bufname ~= '' and vim.fn.fnamemodify(bufname, ':t') or '[No Name]',
-			head = vim.fn.fnamemodify(bufname, ':h:t'),
 			unique = '',
 		})
 	end
@@ -28,8 +25,8 @@ local function get_bufdata()
 						data[idx1].unique = vim.fn.pathshorten(vim.fn.fnamemodify(chunk1.name, ':~:h')) .. '/'
 						data[idx2].unique = vim.fn.pathshorten(vim.fn.fnamemodify(chunk2.name, ':~:h')) .. '/'
 					else
-						data[idx1].unique = chunk1.head .. '/'
-						data[idx2].unique = chunk2.head .. '/'
+						data[idx1].unique = vim.fs.dirname(chunk1.name) .. '/'
+						data[idx2].unique = vim.fs.dirname(chunk2.name) .. '/'
 					end
 				end
 			end
@@ -42,6 +39,7 @@ local TabsWidth = 0
 local B = {
 	update = true,
 	str = '',
+	bufdata = {},
 	start_idx = 1,
 	end_idx = 1,
 	current_idx = 1,
@@ -51,16 +49,29 @@ local function Buffers()
 	if not B.update then
 		return B.str
 	end
-	local bufdata = get_bufdata()
+	local bufs = list_buf()
+	if #B.bufdata ~= #bufs then
+		B.bufdata = get_bufdata()
+	else
+		for idx, data in ipairs(B.bufdata) do
+			if data.buf ~= bufs[idx] then
+				B.bufdata = get_bufdata()
+				break
+			end
+		end
+	end
+	if not next(B.bufdata) then
+		return B.str
+	end
 	local contents = {}
 	local widths = {}
-	local max_width = vim.o.columns + TabsWidth
-
-	for idx, data in ipairs(bufdata) do
+	local max_width = vim.o.columns - TabsWidth
+	local current_buf = api.nvim_get_current_buf()
+	for idx, data in ipairs(B.bufdata) do
 		local content = ' ' .. data.unique .. data.tail .. (vim.bo[data.buf].modified and '[+]' or '') .. ' '
 		contents[idx] = content
 		widths[idx] = vim.fn.strdisplaywidth(content)
-		if data.current then
+		if data.buf == current_buf then
 			B.current_idx = idx
 		end
 	end
@@ -75,20 +86,18 @@ local function Buffers()
 				l = l + widths[i]
 				i = i + 1
 			end
-
 			B.end_idx = B.current_idx > i and B.current_idx or i
-
 			local rev_i, rev_l = B.end_idx, 0
 			while rev_i > 0 and rev_l + widths[rev_i] < max_width do
 				rev_l = rev_l + widths[rev_i]
 				rev_i = rev_i - 1
 			end
-			B.start_idx = rev_i
+			B.start_idx = rev_i > 0 and rev_i or 1
 		end
 		if B.current_idx < B.start_idx then
 			B.start_idx = B.current_idx
 			local i, l = B.start_idx, 0
-			while i < #widths and l < max_width do
+			while i < #widths and l + widths[i] < max_width do
 				l = l + widths[i]
 				i = i + 1
 			end
@@ -96,7 +105,6 @@ local function Buffers()
 		end
 	end
 	B.started = true
-
 	B.str = ''
 
 	local idx = B.start_idx
@@ -104,10 +112,10 @@ local function Buffers()
 	while idx <= B.end_idx do
 		len = len + widths[idx]
 		local content = contents[idx]
-		local primary_hl = bufdata[idx].current and 'TabLineBufferCurrent' or 'TabLineBuffer'
-		local accent_hl = vim.bo[bufdata[idx].buf].modified and '%$TabLineBufferModified$' or ''
+		local primary_hl = B.bufdata[idx].buf == current_buf and 'TabLineBufferCurrent' or 'TabLineBuffer'
+		local accent_hl = vim.bo[B.bufdata[idx].buf].modified and '%$TabLineBufferModified$' or ''
 		local hl = '%#' .. primary_hl .. '#' .. accent_hl
-		if len > max_width and B.current_idx < B.end_idx then
+		if len > max_width and B.current_idx == B.start_idx then
 			content = vim.fn.strcharpart(content, 0, widths[idx] - (len - max_width))
 		end
 		B.str = B.str .. hl .. content
