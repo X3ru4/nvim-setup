@@ -59,8 +59,8 @@ local function Macro()
 end
 
 local function Search()
-	if vim.v.hlsearch ~= 0 then
-		local count = vim.fn.searchcount()
+  local count = vim.fn.searchcount()
+	if vim.v.hlsearch ~= 0 and count.current and count.total then
 		return '%$StatusLineSearch$' .. count.current .. '/' .. count.total .. ' '
 	end
 	return ''
