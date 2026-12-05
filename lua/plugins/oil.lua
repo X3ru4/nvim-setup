@@ -10,13 +10,14 @@ return {
 		local Fzf = require('fzf-lua')
 		local Oil = require('oil')
 
-		function Oil.get_winbar()
-			local bufnr = vim.api.nvim_get_current_buf()
+		function _G.get_oil_winbar()
+			local bufnr = vim.api.nvim_win_get_buf(vim.g.statusline_winid)
 			local dir = Oil.get_current_dir(bufnr)
 			if dir then
-				return '%#Function#' .. vim.fn.fnamemodify(dir, ':~')
+				return '%#Label#' .. vim.fn.fnamemodify(dir, ':~')
 			else
-				return '%#Function#Unknown'
+				-- If there is no current directory (e.g. over ssh), just show the buffer name
+				return '%#Label#' .. vim.api.nvim_buf_get_name(0)
 			end
 		end
 
@@ -51,17 +52,9 @@ return {
 			end)
 		end
 
-		local function home_open()
-			vim.ui.input({ prompt = prompt, completion = 'file', default = '~/' }, function(input)
-				if input then
-					Oil.open(input)
-				end
-			end)
-		end
-
 		Oil.setup({
 			win_options = {
-				winbar = '%!v:lua.require("oil").get_winbar()',
+				winbar = '%!v:lua.get_oil_winbar()',
 			},
 			confirmation = {
 				border = nil,
@@ -92,7 +85,13 @@ return {
 					mode = 'n',
 				},
 				['gf'] = {
-					home_open,
+					function()
+						vim.ui.input({ prompt = prompt, completion = 'file', default = '~/' }, function(input)
+							if input then
+								Oil.open(input)
+							end
+						end)
+					end,
 					mode = 'n',
 				},
 				['<leader>ff'] = {
