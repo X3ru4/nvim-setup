@@ -22,9 +22,9 @@ return {
 				bg = function(buffer)
 					return buffer.is_focused and get_color('TabLine', 'bg') or get_color('TabLineFill', 'bg')
 				end,
-				underline = function (buffer)
+				underline = function(buffer)
 					return buffer.is_focused
-				end
+				end,
 			},
 			components = {
 				{
