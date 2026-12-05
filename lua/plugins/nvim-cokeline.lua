@@ -1,6 +1,5 @@
 return {
 	'willothy/nvim-cokeline',
-	event = { 'BufNewFile', 'BufReadPre', 'TabNew' },
 	config = function()
 		local mappings = require('cokeline.mappings')
 		local is_picking_focus = mappings.is_picking_focus
@@ -13,8 +12,10 @@ return {
 		local buf_icons = {}
 
 		require('cokeline').setup({
+			sidebar = false,
 			history = { enabled = false },
 			mappings = { disable_mouse = true },
+			pick = { use_filename = false },
 			default_hl = {
 				fg = function(buffer)
 					return buffer.is_focused and get_color('TabLine', 'fg') or get_color('TabLineFill', 'fg')
@@ -131,4 +132,5 @@ return {
 			end,
 		})
 	end,
+	event = { 'BufNewFile', 'BufReadPre', 'TabNew' },
 }
