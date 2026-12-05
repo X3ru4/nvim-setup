@@ -1,5 +1,6 @@
 return {
 	'willothy/nvim-cokeline',
+	event = { 'BufNewFile', 'BufReadPre', 'TabNew' },
 	config = function()
 		local mappings = require('cokeline.mappings')
 		local is_picking_focus = mappings.is_picking_focus
@@ -132,5 +133,4 @@ return {
 			end,
 		})
 	end,
-	event = { 'BufNewFile', 'BufReadPre', 'TabNew' },
 }
