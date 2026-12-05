@@ -1,4 +1,7 @@
 local hl = require('utils.highlight')
+hl.data.__cache = {
+	get = {},
+}
 
 -- These aliases are primarily used for heirline.nvim and fzf-lua
 hl.variables.White = hl.getfg('Normal') or hl.getfg('@text')
