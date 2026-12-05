@@ -121,6 +121,10 @@
       "rev": "313260b2dd2054b6fc7327fe70f3e0aa06aa7cb8",
       "src": "https://github.com/2kabhishek/nerdy.nvim"
     },
+    "nvim-cokeline": {
+      "rev": "854849e6b853a6ee1f17d62c80ae37435cfb0a3e",
+      "src": "https://github.com/willothy/nvim-cokeline"
+    },
     "nvim-colorizer.lua": {
       "rev": "72a05f62c52241bc7441c820eb53946f92b2e6a4",
       "src": "https://github.com/catgoose/nvim-colorizer.lua"
