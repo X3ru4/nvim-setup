@@ -78,13 +78,3 @@ set('n', '<right>', function()
 	end
 	return '<right>'
 end, { expr = true })
-set('n', '<C-down>', function()
-	for _ = 1, vim.v.count1 do
-		vim.cmd('normal! Qj')
-	end
-end)
-set('n', '<C-up>', function()
-	for _ = 1, vim.v.count1 do
-		vim.cmd('normal! Qk')
-	end
-end)
