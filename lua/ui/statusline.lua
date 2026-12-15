@@ -72,9 +72,9 @@ local function Coordinates()
 		local start_pos = vim.fn.getpos('v')
 		local end_pos = vim.fn.getpos('.')
 		if start_pos[2] == end_pos[2] then
-			return tostring(math.abs(end_pos[3] - start_pos[3]) + 1) .. ':%c '
+			return tostring(math.abs(end_pos[3] - start_pos[3]) + 1) .. '•%c '
 		else
-			return tostring(math.abs(end_pos[2] - start_pos[2]) + 1) .. ':%l '
+			return tostring(math.abs(end_pos[2] - start_pos[2]) + 1) .. '•%l '
 		end
 	else
 		return '%l:%c '
