@@ -40,7 +40,7 @@ local mode_hls = {
 
 local function ViMode()
 	local mode = api.nvim_get_mode().mode
-	return '%#' .. (mode_hls[mode] or 'StatusLineModeOther') .. '# ' .. (modes[mode] or mode) .. '▕%*'
+	return '%#' .. (mode_hls[mode] or 'StatusLineModeOther') .. '# ' .. (modes[mode] or mode) .. ' %*'
 end
 
 local function LspActive()
@@ -59,7 +59,7 @@ local function Macro()
 end
 
 local function Search()
-  local count = vim.fn.searchcount()
+	local count = vim.fn.searchcount()
 	if vim.v.hlsearch ~= 0 and count.current and count.total then
 		return '%$StatusLineSearch$' .. count.current .. '/' .. count.total .. ' '
 	end
@@ -71,10 +71,10 @@ local function StatusLine()
 		ViMode(),
 		'%#StatusLineB1# %<',
 		(vim.bo.buftype == '' or vim.bo.buftype == 'terminal') and '%t' or '%y',
-		'%$StatusLineMod$%m',
+		'%#(%$StatusLineMod$%m',
 		'%$StatusLineRO$',
 		vim.bo.filetype == 'help' and '%h' or '%r',
-		' %* ',
+		'%#)▕%* ',
 		vim.diagnostic.status(0),
 		' %=%#StatusLineB1#▏%#(',
 		LspActive(),
