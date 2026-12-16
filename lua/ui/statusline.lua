@@ -66,22 +66,6 @@ local function Search()
 	return ''
 end
 
-local function Coordinates()
-	local mode = api.nvim_get_mode().mode
-	if mode == 'v' or mode == 'V' or mode == '\22' then
-		local start_pos = vim.fn.getpos('v')
-		local end_pos = api.nvim_win_get_cursor(0)
-		end_pos[2] = end_pos[2] + 1
-		if mode == 'v' and start_pos[2] == end_pos[1] then
-			return '%#(%$Type$' .. tostring(math.abs(end_pos[2] - start_pos[3]) + 1) .. '%#):%c '
-		else
-			return '%#(%$Type$' .. tostring(math.abs(end_pos[1] - start_pos[2]) + 1) .. '%#):%l '
-		end
-	else
-		return '%l:%c '
-	end
-end
-
 local function StatusLine()
 	return table.concat({
 		ViMode(),
@@ -97,7 +81,7 @@ local function StatusLine()
 		Macro(),
 		Search(),
 		'%#)',
-		Coordinates(),
+		'%l:%c ',
 	})
 end
 
