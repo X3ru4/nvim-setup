@@ -32,6 +32,8 @@ function M.getbg(name)
 	return api.nvim_get_hl(0, { name = name, link = false }).bg
 end
 
+---@param name string
+---@param opts vim.api.keyset.highlight
 function M.set(name, opts)
 	api.nvim_set_hl(0, name, opts)
 end
