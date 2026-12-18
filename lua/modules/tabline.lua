@@ -200,7 +200,7 @@ api.nvim_create_autocmd({ 'TabNew', 'TabClosedPre', 'TabEnter', 'TabMoved' }, {
 		Tab.update = true
 	end,
 })
-api.nvim_create_autocmd({ 'BufEnter', 'BufFilePre', 'BufDelete' }, {
+api.nvim_create_autocmd({ 'BufEnter', 'BufFilePre', 'BufDelete', 'BufNewFile', 'BufNew' }, {
 	callback = function()
 		B.update = true
 	end,

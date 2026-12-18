@@ -23,12 +23,12 @@ end
 vim.g.termfeatures = { osc52 = false }
 vim.g.mapleader = ' '
 vim.g.maplocalleader = '\\'
-vim.opt.statusline = [[%!v:lua.require('ui.statusline')()]]
+vim.opt.statusline = [[%!v:lua.require('modules.statusline')()]]
 
 require('vim._core.ui2').enable({ enable = true })
 require('config.options')
-require('ui.input')
-require('ui.messages')
+require('modules.input')
+require('modules.messages')
 require('config.zpack')
 require('config.keymaps')
 require('config.autocmds')

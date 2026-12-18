@@ -49,11 +49,11 @@ autocmd('CmdlineLeave', {
 	command = 'set cmdheight=0',
 })
 
--- autocmd({ 'BufNewFile', 'BufReadPre', 'TabNew' }, {
--- 	group = augroup,
--- 	once = true,
--- 	callback = function()
--- 		vim.opt.tabline = [[%!v:lua.require('ui.tabline')()]]
--- 		vim.opt.showtabline = 2
--- 	end,
--- })
+autocmd({ 'BufNewFile', 'BufReadPre', 'TabNew' }, {
+	group = augroup,
+	once = true,
+	callback = function()
+		vim.opt.tabline = [[%!v:lua.require('modules.tabline')()]]
+		vim.opt.showtabline = 2
+	end,
+})
