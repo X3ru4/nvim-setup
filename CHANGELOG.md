@@ -1,5 +1,30 @@
 # Changelog
 
+## [1.25.0](https://github.com/X3ru4/nvim-setup/compare/v1.24.0...v1.25.0) (2026-12-19)
+
+
+### Features
+
+* **config:** replace custom tabline with nvim-cokeline plugin ([0d773f7](https://github.com/X3ru4/nvim-setup/commit/0d773f7d88c5797efdf1f44de444be012625a30a))
+* **hipatterns:** add PERF, OPTIMIZE, BUG, and REVIEW patterns to MiniHipatterns ([7ee05f6](https://github.com/X3ru4/nvim-setup/commit/7ee05f666557b684a366000445e6052eff312fbf))
+* improve tabline formatting with unique head paths and better truncation and highlights ([6623c06](https://github.com/X3ru4/nvim-setup/commit/6623c063c73764efee3ef8e77b5bfa392b76d8ce))
+* **input:** set input window width to a fixed 25 columns ([fff7a6e](https://github.com/X3ru4/nvim-setup/commit/fff7a6e9bf5a2265b97aff421a386146eb5784e5))
+* **mini/indentscope:** enable try_as_border by default ([b44213b](https://github.com/X3ru4/nvim-setup/commit/b44213b716660732553ba30d82da193a4e8341b7))
+* **nvim-cokeline:** add underline to focused tabs ([f996d05](https://github.com/X3ru4/nvim-setup/commit/f996d057ab59328d6a94089467ad13e3fbe1b343))
+* **statusline:** use • separator instead of : for range display in statusline coordinates. ([9c9bd0c](https://github.com/X3ru4/nvim-setup/commit/9c9bd0c2fbaf006fed8a985989e06c521e30836b))
+* **ui:** add coordinates display to status line for visual selections ([e6e6639](https://github.com/X3ru4/nvim-setup/commit/e6e6639b95a3703b0375622c4151501316812cab))
+* **ui:** add custom tabline implementation with buffer and tab indicators ([3ebf74f](https://github.com/X3ru4/nvim-setup/commit/3ebf74f0b2de3695a07d948e8589880781b4a65b))
+
+
+### Bug Fixes
+
+* Fix &lt;leader&gt;qa keymap to quit all without force ([ae55886](https://github.com/X3ru4/nvim-setup/commit/ae55886eeb02ca2f2f0474b774553849ad8a53a8))
+* **input prompt:** correct cursor for multibyte defaults and buffer cleanup ([b216a74](https://github.com/X3ru4/nvim-setup/commit/b216a745a84cf020979acb802ab3b01cabf579ca))
+* **statusline:** correct visual selection length calculation ([226636c](https://github.com/X3ru4/nvim-setup/commit/226636cb25a3229a6994826766d91b2a0b07186a))
+* **statusline:** guard against nil searchcount values ([ef3ad00](https://github.com/X3ru4/nvim-setup/commit/ef3ad0021bd56e48bb2a0f80188f680949120d42))
+* **tabline:** properly update tabline on buffer changes and fix unique prefix logic for correct scrolling and display resolution ([f5d4281](https://github.com/X3ru4/nvim-setup/commit/f5d4281bf862ee474a1bbf2d0cab36f7e119f887))
+* update TabLine before file changes by adding BufFilePre autocommand ([d6ea173](https://github.com/X3ru4/nvim-setup/commit/d6ea173153fa088c4ac22603b4b8e109e99524a1))
+
 ## [1.24.0](https://github.com/X3ru4/nvim-setup/compare/v1.23.0...v1.24.0) (2026-11-27)
 
 
