@@ -42,53 +42,66 @@ local function get_bufdata(buffers, current)
 			buf = buf,
 			name = bufname,
 			modified = api.nvim_get_option_value('modified', { buf = buf }),
-			tail = bufname ~= '' and vim.fn.fnamemodify(bufname, ':t'):gsub('%%', '%%%%') or '[No Name]',
-			head = bufname ~= '' and vim.fn.fnamemodify(bufname, ':h:t'):gsub('%%', '%%%%') or '',
+			tail = bufname ~= '' and vim.fn.fnamemodify(bufname, ':t') or '[No Name]',
+			head = bufname ~= '' and vim.fn.fnamemodify(bufname, ':h:t') or '',
 			unique = '',
 		}
 		if buf == current then
 			current_idx = idx
 		end
 	end
-	for i1, d1 in pairs(data) do
-		for i2, d2 in pairs(data) do
-			if i1 == i2 or d1.name == '' or d1.unique ~= '' or d2.unique ~= '' then
-				break
-			end
-			if d1.tail == d2.tail then
-				if d1.head == d2.head then
-					d1.unique = vim.fn.pathshorten(vim.fn.fnamemodify(d1.name, ':h')) .. '/'
-					d2.unique = vim.fn.pathshorten(vim.fn.fnamemodify(d2.name, ':h')) .. '/'
-				else
-					d1.unique = d1.head .. '/'
-					d2.unique = d2.head .. '/'
+	local groups = {}
+	for _, d in ipairs(data) do
+		if d.name ~= '' then
+			groups[d.tail] = groups[d.tail] or {}
+			table.insert(groups[d.tail], d)
+		end
+	end
+	for _, g in pairs(groups) do
+		if #g > 1 then
+			for _, d in ipairs(g) do
+				local same = 0
+				for _, o in ipairs(g) do
+					if o.head == d.head then
+						same = same + 1
+					end
 				end
+				d.unique = (same > 1 and vim.fn.pathshorten(vim.fn.fnamemodify(d.name, ':h')) or d.head):gsub('%%', '%%%%')
+					.. '/'
 			end
 		end
 	end
 	return data, current_idx
 end
 
+---@class Section.Opts
+---@field [1] string
+---@field [2]? string      -- Highlight group
+---@field hlscope? boolean -- Expand highlight scope
+
+---Main formatting for sections
+---@return Section.Opts[]
 local function get_section(data)
 	local icon, icon_hl = MiniIcons.get('file', data.tail)
 	return {
 		{ ' ' },
-		{ icon .. ' ', icon_hl, lock = true },
+		{ icon .. ' ', icon_hl, hlscope = true },
 		{ '', data.modified and 'Changed' or nil },
-		{ data.unique, 'Underlined', lock = true },
+		{ data.unique, 'Underlined', hlscope = true },
 		{ data.tail },
 		{ ' ' },
 	}
 end
 
 local function sub_section(section, len)
-	local l = 0
+	local sum = 0
 	for idx, val in ipairs(section) do
-		local width = vim.fn.strdisplaywidth(val[1])
-		l = l + width
-		if l > len then
-			if l - len < width then
-				section[idx][1] = vim.fn.strcharpart(section[idx][1], 0, width - (l - len))
+		local width = api.nvim_strwidth(val[1])
+		sum = sum + width
+		if sum - 1 > len then
+			if sum - len < width then
+				local byte_end = vim.str_byteindex(section[idx][1], 'utf-32', width - (sum - len) - 1)
+				section[idx][1] = section[idx][1]:sub(1, byte_end) .. '…'
 			else
 				section[idx] = nil
 			end
@@ -101,9 +114,10 @@ local function get_section_width(section)
 	for _, val in ipairs(section) do
 		table.insert(t, val[1])
 	end
-	return vim.fn.strdisplaywidth(table.concat(t))
+	return api.nvim_strwidth(table.concat(t))
 end
 
+---@param section Section.Opts[]
 local function combine_section(section, primary_hl)
 	local result = { '%#' .. primary_hl .. '#' }
 	for _, val in ipairs(section) do
@@ -111,7 +125,7 @@ local function combine_section(section, primary_hl)
 		if val[2] then
 			str = '%$' .. val[2] .. '$' .. str
 		end
-		if val.lock then
+		if val.hlscope then
 			str = '%#(' .. str .. '%#)'
 		end
 		table.insert(result, str)
@@ -125,26 +139,18 @@ local function complete_section(data, current, len)
 	if len and len > 0 then
 		sub_section(section, len)
 	end
-	return combine_section(section, primary_hl), get_section_width(section)
+	return combine_section(section, primary_hl)
 end
 
-local function sections_len(data, start, _end)
-	local len = 0
-	for i = start, _end do
-		len = len + get_section_width(get_section(data[i]))
-	end
-	return len
-end
-
-local B = {
+local Buf = {
 	cur_idx = 1,
 	last_idx = 1,
 	update = true,
 	result = '',
 }
 local function Buffers(tabswidth)
-	if not B.update then
-		return B.result
+	if not Buf.update then
+		return Buf.result
 	end
 	local result = { '' }
 	local buffers = listed_buffers()
@@ -154,16 +160,27 @@ local function Buffers(tabswidth)
 	local max_width = vim.o.columns - tabswidth
 	local current = api.nvim_get_current_buf()
 	local data, cidx = get_bufdata(buffers, current)
-	B.cur_idx = cidx or B.cur_idx
-	B.last_idx = B.cur_idx < B.last_idx and B.cur_idx or B.last_idx
 
-	while sections_len(data, B.last_idx, B.cur_idx) > max_width do
-		B.last_idx = B.last_idx + 1
+	local widths = {}
+	for i, d in ipairs(data) do
+		widths[i] = get_section_width(get_section(d))
 	end
 
-	local i, len = B.last_idx, 0
+	Buf.cur_idx = math.min(cidx or Buf.cur_idx, #buffers)
+	Buf.last_idx = math.max(1, math.min(Buf.last_idx, Buf.cur_idx))
+
+	local sum = 0
+	for i = Buf.last_idx, Buf.cur_idx do
+		sum = sum + widths[i]
+	end
+	while sum > max_width and Buf.last_idx < Buf.cur_idx do
+		sum = sum - widths[Buf.last_idx]
+		Buf.last_idx = Buf.last_idx + 1
+	end
+
+	local i, len = Buf.last_idx, 0
 	while i <= #buffers do
-		local section, width = complete_section(data[i], current)
+		local section, width = complete_section(data[i], current), widths[i]
 		len = len + width
 		if len >= max_width then
 			section = complete_section(data[i], current, width - (len - max_width))
@@ -174,9 +191,10 @@ local function Buffers(tabswidth)
 		i = i + 1
 	end
 
-	B.update = false
-	B.result = table.concat(result) .. '%*'
-	return B.result
+	Buf.update = false
+	Buf.update_widths = false
+	Buf.result = table.concat(result) .. '%*'
+	return Buf.result
 end
 
 local function TabLine()
@@ -198,24 +216,25 @@ end, true)
 api.nvim_create_autocmd({ 'TabNew', 'TabClosedPre', 'TabEnter', 'TabMoved' }, {
 	callback = function()
 		Tab.update = true
+		Buf.update = true
 	end,
 })
 api.nvim_create_autocmd({ 'BufEnter', 'BufFilePre', 'BufDelete', 'BufNewFile', 'BufNew' }, {
 	callback = function()
-		B.update = true
+		Buf.update = true
 	end,
 })
 api.nvim_create_autocmd('OptionSet', {
 	pattern = 'modified',
 	callback = function()
-		B.update = true
+		Buf.update = true
 		vim.cmd.redrawtabline()
 	end,
 })
 api.nvim_create_autocmd('VimResized', {
 	callback = function()
-		B.update = true
 		Tab.update = true
+		Buf.update = true
 	end,
 })
 
