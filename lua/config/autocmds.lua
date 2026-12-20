@@ -49,7 +49,7 @@ autocmd('CmdlineLeave', {
 	command = 'set cmdheight=0',
 })
 
-autocmd({ 'BufNewFile', 'BufReadPre', 'TabNew' }, {
+autocmd({ 'BufEnter', 'BufReadPre', 'BufNewFile', 'TabNew' }, {
 	group = augroup,
 	once = true,
 	callback = function()
