@@ -44,6 +44,7 @@ end
 
 local function get_bufdata(buffers, current)
 	local data = {}
+	local groups = {}
 	local current_idx
 	for idx, buf in ipairs(buffers) do
 		if not Buf.cache[buf] then
@@ -65,12 +66,9 @@ local function get_bufdata(buffers, current)
 		if buf == current then
 			current_idx = idx
 		end
-	end
-	local groups = {}
-	for _, d in ipairs(data) do
-		if d.name ~= '' then
-			groups[d.tail] = groups[d.tail] or {}
-			table.insert(groups[d.tail], d)
+		if data[idx].name ~= '' then
+			groups[data[idx].tail] = groups[data[idx].tail] or {}
+			table.insert(groups[data[idx].tail], data[idx])
 		end
 	end
 	for _, g in pairs(groups) do
@@ -102,7 +100,7 @@ local function get_section(data)
 	return {
 		{ ' ' },
 		{ icon .. ' ', icon_hl, hlscope = true },
-		{ '', data.modified and 'Changed' or nil },
+		{ '', api.nvim_get_option_value('modified', { buf = data.buf }) and 'Changed' or nil },
 		{ data.unique, 'Underlined', hlscope = true },
 		{ data.tail },
 		{ ' ' },
@@ -149,9 +147,8 @@ local function combine_section(section, primary_hl)
 	return table.concat(t)
 end
 
-local function complete_section(data, current, len)
-	local primary_hl = data.buf == current and 'TabLineBufferSel' or 'TabLineBuffer'
-	local section = get_section(data)
+local function complete_section(section, current, len)
+	local primary_hl = current and 'TabLineBufferSel' or 'TabLineBuffer'
 	if len and len > 0 then
 		sub_section(section, len)
 	end
@@ -162,22 +159,22 @@ local function Buffers(tabswidth)
 	if not Buf.update then
 		return Buf.result
 	end
-	local result = { '' }
 	local buffers = listed_buffers()
 	if not next(buffers) then
-		return ' [No Buffer] '
+		return Buf.result
 	end
 	local max_width = vim.o.columns - tabswidth
 	local current = api.nvim_get_current_buf()
 	local data, cidx = get_bufdata(buffers, current)
-
-	local widths = {}
-	for i, d in ipairs(data) do
-		widths[i] = get_section_width(get_section(d))
-	end
-
 	Buf.cur_idx = math.min(cidx or Buf.cur_idx, #buffers)
 	Buf.last_idx = math.max(1, math.min(Buf.last_idx, Buf.cur_idx))
+
+	local widths = {}
+	local sections = {}
+	for i, d in ipairs(data) do
+		sections[i] = get_section(d)
+		widths[i] = get_section_width(sections[i])
+	end
 
 	local sum = 0
 	for i = Buf.last_idx, Buf.cur_idx do
@@ -191,21 +188,21 @@ local function Buffers(tabswidth)
 		Buf.last_idx = Buf.last_idx - 1
 	end
 
+	local result = {}
 	local i, len = Buf.last_idx, 0
 	while i <= #buffers do
-		local section, width = complete_section(data[i], current), widths[i]
-		len = len + width
-		if len >= max_width and data[i].buf ~= current then
-			section = complete_section(data[i], current, width - (len - max_width))
-			table.insert(result, section)
+		local section = complete_section(sections[i], Buf.cur_idx == i)
+		len = len + widths[i]
+		if len >= max_width and i ~= Buf.cur_idx then
+			section = complete_section(sections[i], false, widths[i] - (len - max_width))
+			result[#result + 1] = section
 			break
 		end
-		table.insert(result, section)
+		result[#result + 1] = section
 		i = i + 1
 	end
 
 	Buf.update = false
-	Buf.update_widths = false
 	Buf.result = table.concat(result) .. '%*'
 	return Buf.result
 end
