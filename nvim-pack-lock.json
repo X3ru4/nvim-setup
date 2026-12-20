@@ -1,9 +1,5 @@
 {
   "plugins": {
-    "alpha-nvim": {
-      "rev": "764cb9e230ac64c22074085a89dfc2b59ef42ea0",
-      "src": "https://github.com/goolord/alpha-nvim"
-    },
     "base46": {
       "rev": "b3beb806e1a5de9ea883b9968274dd908a50ce94",
       "src": "https://github.com/AvengeMedia/base46"
@@ -61,17 +57,9 @@
       "rev": "dbf9da73d1c70716a674fe3aafd1afa51a11bd23",
       "src": "https://codeberg.org/andyg/leap.nvim"
     },
-    "log-highlight.nvim": {
-      "rev": "b2e00cfd41ca94338265a595f3f3f423d9f9322e",
-      "src": "https://github.com/fei6409/log-highlight.nvim"
-    },
     "mason.nvim": {
       "rev": "2a6940af80375532e5e9e7c1f2fc6319a1b7a69d",
       "src": "https://github.com/mason-org/mason.nvim"
-    },
-    "matchparen.nvim": {
-      "rev": "87df7d1459c3376aaf5a67d116f0b293cc65ad13",
-      "src": "https://github.com/monkoose/matchparen.nvim"
     },
     "mini-git": {
       "rev": "0df7d49a99246b362d47dceafcab7b8fdc116625",
@@ -161,10 +149,6 @@
     "tree-sitter-manager.nvim": {
       "rev": "81d83444d3ad56f613b70510a54313b44963a868",
       "src": "https://github.com/romus204/tree-sitter-manager.nvim"
-    },
-    "vim-caser": {
-      "rev": "203a504badb09a04186f88d29660fe16fb673f00",
-      "src": "https://github.com/ofer987/vim-caser"
     },
     "zpack.nvim": {
       "rev": "27b93dd6dd1a34d803aae5b3f3313546064e6bb0",
