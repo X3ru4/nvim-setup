@@ -25,7 +25,7 @@ return {
 				keymap = {
 					preset = 'enter',
 					['<Tab>'] = { 'snippet_forward', 'fallback' },
-					['<C-h>'] = { 'snippet_backward', 'fallback' },
+					['<S-Tab>'] = { 'snippet_backward', 'fallback' },
 				},
 				fuzzy = {
 					implementation = 'prefer_rust_with_warning',
