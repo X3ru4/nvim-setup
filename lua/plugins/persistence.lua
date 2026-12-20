@@ -1,5 +1,6 @@
 return {
 	'folke/persistence.nvim',
+	event = 'VeryLazy',
 	opts = {},
 	keys = {
 		{
@@ -24,11 +25,11 @@ return {
 			desc = 'Session restore last ses',
 		},
 		{
-			'<leader>sk',
+			'<leader>st',
 			function()
 				require('persistence').stop()
 			end,
-			desc = 'Session skip',
+			desc = 'Session stop',
 		},
 	},
 }
