@@ -165,7 +165,7 @@ local function Buffers(tabswidth)
 	local result = { '' }
 	local buffers = listed_buffers()
 	if not next(buffers) then
-		return ''
+		return ' [No Buffer] '
 	end
 	local max_width = vim.o.columns - tabswidth
 	local current = api.nvim_get_current_buf()
