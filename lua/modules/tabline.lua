@@ -95,10 +95,10 @@ end
 
 ---Main formatting for sections
 ---@return Section.Opts[]
-local function get_section(data)
+local function get_section(data, current)
 	local icon, icon_hl = MiniIcons.get('file', data.tail)
 	return {
-		{ ' ' },
+		{ data.buf == current and '▎' or ' ', 'Added', hlscope = true },
 		{ icon .. ' ', icon_hl, hlscope = true },
 		{ '', api.nvim_get_option_value('modified', { buf = data.buf }) and 'Changed' or nil },
 		{ data.unique, 'Underlined', hlscope = true },
@@ -172,7 +172,7 @@ local function Buffers(tabswidth)
 	local widths = {}
 	local sections = {}
 	for i, d in ipairs(data) do
-		sections[i] = get_section(d)
+		sections[i] = get_section(d, current)
 		widths[i] = get_section_width(sections[i])
 	end
 
@@ -219,7 +219,10 @@ hl.add_hook(function()
 		fg = hl.getbg('TabLine'),
 		bg = hl.getfg('Added'),
 	})
-	hl.set('TabLineBuffer', { link = 'TabLineFill' })
+	hl.set('TabLineBuffer', {
+		fg = hl.getfg('TabLineFill'),
+		bg = hl.blend(hl.getbg('TabLineFill'), hl.getbg('TabLine'), 0.6),
+	})
 	hl.set('TabLineBufferSel', { link = 'TabLine' })
 end, true)
 
