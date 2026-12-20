@@ -19,16 +19,11 @@ return {
 			},
 			highlights = {
 				enabled = true,
-				groups = {
-					'BlinkPairsBlue',
-					'BlinkPairsPurple',
-					'BlinkPairsGreen',
-					'BlinkPairsYellow',
-					'BlinkPairsOrange',
-					'BlinkPairsRed',
-				},
+				groups = { 'BlinkPairs' },
 				unmatched_group = 'BlinkPairsUnmatched',
-				matchparen = { enabled = false },
+				matchparen = {
+					enabled = true,
+				},
 			},
 		})
 
