@@ -23,10 +23,10 @@ return {
 			-- Next/last variants
 			-- NOTE: These override built-in LSP selection mappings on Neovim>=0.12
 			-- Map LSP selection manually to use it (see `:h MiniAi.config`)
-			around_next = 'al',
-			inside_next = 'il',
-			around_last = 'ah',
-			inside_last = 'ih',
+			around_next = 'ak',
+			inside_next = 'ik',
+			around_last = 'aj',
+			inside_last = 'ij',
 
 			-- Move cursor to corresponding edge of `a` textobject
 			goto_left = 'g[',
