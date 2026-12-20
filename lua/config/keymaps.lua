@@ -1,4 +1,5 @@
 local set = vim.keymap.set
+local api = vim.api
 
 set('n', '<leader>re', '<cmd>restart<cr>', { desc = 'Restart Neovim' })
 set('n', '<leader>ro', '<cmd>e!<cr>', { desc = 'Re-open' })
@@ -19,7 +20,17 @@ set('n', '<S-h>', '<cmd>bprevious<cr>')
 set('n', '<S-l>', '<cmd>bnext<cr>')
 set('n', '<leader>bd', '<cmd>bdelete<cr>', { desc = 'Delete buffer' })
 set('n', '<leader>bb', '<cmd>buffer #<cr>', { desc = 'Previous buffer' })
-set('n', '<leader>bf', '<cmd>silent! %bd!|e#|bd#<cr>', { desc = 'Focus buffer' })
+set('n', '<leader>bf', function()
+	local buffers = vim.tbl_filter(function (buf)
+		return vim.bo[buf].filetype ~= 'fzf'
+	end, api.nvim_list_bufs())
+	local current = api.nvim_get_current_buf()
+	for _, buf in ipairs(buffers) do
+		if buf ~= current then
+			api.nvim_buf_delete(buf)
+		end
+	end
+end, { desc = 'Focus buffer' })
 set({ 'n', 'x', 'i' }, '<C-s>', '<cmd>silent!w<cr><esc>', { desc = 'Save file', silent = true })
 set('n', '<leader>qa', '<cmd>qa<cr>', { desc = 'Quit all' })
 set('n', '<leader>qq', '<cmd>q<cr>', { desc = 'Quit' })
