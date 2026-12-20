@@ -5,6 +5,15 @@ local Tab = {
 	result = '',
 	width = 0,
 }
+
+local Buf = {
+	cur_idx = 1,
+	last_idx = 1,
+	update = true,
+	result = '',
+	cache = {},
+}
+
 local function Tabs()
 	if not Tab.update then
 		return Tab.result, Tab.width
@@ -37,13 +46,20 @@ local function get_bufdata(buffers, current)
 	local data = {}
 	local current_idx
 	for idx, buf in ipairs(buffers) do
-		local bufname = api.nvim_buf_get_name(buf)
+		if not Buf.cache[buf] then
+			local bufname = api.nvim_buf_get_name(buf)
+			Buf.cache[buf] = {
+				name = bufname,
+				tail = bufname ~= '' and vim.fn.fnamemodify(bufname, ':t'):gsub('%%', '%%%%') or '[No Name]',
+				head = bufname ~= '' and vim.fn.fnamemodify(bufname, ':h:t') or '',
+			}
+		end
 		data[idx] = {
 			buf = buf,
-			name = bufname,
+			name = Buf.cache[buf].name,
 			modified = api.nvim_get_option_value('modified', { buf = buf }),
-			tail = bufname ~= '' and vim.fn.fnamemodify(bufname, ':t') or '[No Name]',
-			head = bufname ~= '' and vim.fn.fnamemodify(bufname, ':h:t') or '',
+			tail = Buf.cache[buf].tail,
+			head = Buf.cache[buf].head,
 			unique = '',
 		}
 		if buf == current then
@@ -95,13 +111,13 @@ end
 
 local function sub_section(section, len)
 	local sum = 0
-	for idx, val in ipairs(section) do
-		local width = api.nvim_strwidth(val[1])
+	for idx, sect in ipairs(section) do
+		local width = api.nvim_strwidth(sect[1])
 		sum = sum + width
 		if sum - 1 > len then
 			if sum - len < width then
 				local byte_end = vim.str_byteindex(section[idx][1], 'utf-32', width - (sum - len) - 1)
-				section[idx][1] = section[idx][1]:sub(1, byte_end) .. '…'
+				section[idx][1] = section[idx][1]:sub(1, byte_end) .. '>'
 			else
 				section[idx] = nil
 			end
@@ -111,26 +127,26 @@ end
 
 local function get_section_width(section)
 	local t = {}
-	for _, val in ipairs(section) do
-		table.insert(t, val[1])
+	for i, s in ipairs(section) do
+		t[i] = s[1]
 	end
 	return api.nvim_strwidth(table.concat(t))
 end
 
 ---@param section Section.Opts[]
 local function combine_section(section, primary_hl)
-	local result = { '%#' .. primary_hl .. '#' }
-	for _, val in ipairs(section) do
-		local str = val[1]
-		if val[2] then
-			str = '%$' .. val[2] .. '$' .. str
+	local t = { '%#' .. primary_hl .. '#' }
+	for _, sect in ipairs(section) do
+		local result = sect[1]
+		if sect[2] then
+			result = '%$' .. sect[2] .. '$' .. result
 		end
-		if val.hlscope then
-			str = '%#(' .. str .. '%#)'
+		if sect.hlscope then
+			result = '%#(' .. result .. '%#)'
 		end
-		table.insert(result, str)
+		t[#t + 1] = result
 	end
-	return table.concat(result)
+	return table.concat(t)
 end
 
 local function complete_section(data, current, len)
@@ -142,12 +158,6 @@ local function complete_section(data, current, len)
 	return combine_section(section, primary_hl)
 end
 
-local Buf = {
-	cur_idx = 1,
-	last_idx = 1,
-	update = true,
-	result = '',
-}
 local function Buffers(tabswidth)
 	if not Buf.update then
 		return Buf.result
@@ -177,12 +187,15 @@ local function Buffers(tabswidth)
 		sum = sum - widths[Buf.last_idx]
 		Buf.last_idx = Buf.last_idx + 1
 	end
+	if max_width - sum > 0 and Buf.last_idx > 1 then
+		Buf.last_idx = Buf.last_idx - 1
+	end
 
 	local i, len = Buf.last_idx, 0
 	while i <= #buffers do
 		local section, width = complete_section(data[i], current), widths[i]
 		len = len + width
-		if len >= max_width then
+		if len >= max_width and data[i].buf ~= current then
 			section = complete_section(data[i], current, width - (len - max_width))
 			table.insert(result, section)
 			break
@@ -220,8 +233,11 @@ api.nvim_create_autocmd({ 'TabNew', 'TabClosedPre', 'TabEnter', 'TabMoved' }, {
 	end,
 })
 api.nvim_create_autocmd({ 'BufEnter', 'BufFilePre', 'BufDelete', 'BufNewFile', 'BufNew' }, {
-	callback = function()
+	callback = function(ev)
 		Buf.update = true
+		if ev.event == 'BufDelete' then
+			Buf.cache[ev.buf] = nil
+		end
 	end,
 })
 api.nvim_create_autocmd('OptionSet', {
