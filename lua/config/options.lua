@@ -19,6 +19,7 @@ vim.opt.ruler = false
 vim.opt.showmode = false
 vim.opt.confirm = true
 vim.opt.mouse = 'a'
+vim.opt.shortmess:append('I')
 
 -- Line numbers
 vim.opt.number = true
