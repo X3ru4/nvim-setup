@@ -19,8 +19,9 @@ local win
 ---@diagnostic disable-next-line: duplicate-set-field
 vim.ui.input = function(opts, on_confirm)
 	opts = opts or {}
-
 	local buf = api.nvim_create_buf(false, true)
+	local map = vim.keymap.set
+
 	win = api.nvim_open_win(buf, true, {
 		relative = 'cursor',
 		title = ' 󰌌 Input ',
@@ -31,19 +32,11 @@ vim.ui.input = function(opts, on_confirm)
 		col = 0,
 		style = 'minimal',
 	})
-	vim.cmd.startinsert()
+	api.nvim_set_option_value('bufhidden', 'delete', { buf = buf })
+	api.nvim_set_option_value('statuscolumn', '%#Title#' .. (opts.prompt or '> ') .. '%*', { win = win })
+	api.nvim_set_option_value('winfixbuf', true, { win = win })
+	api.nvim_set_option_value('wrap', true, { win = win })
 
-	vim.bo[buf].bufhidden = 'delete'
-	vim.wo[win].statuscolumn = '%#Title#' .. (opts.prompt or '> ') .. '%*'
-	vim.wo[win].winfixbuf = true
-	vim.wo[win].wrap = true
-
-	if opts.default then
-		api.nvim_buf_set_lines(buf, 0, -1, false, { opts.default })
-		api.nvim_win_set_cursor(win, { 1, vim.fn.strcharlen(opts.default) })
-	end
-
-	local map = vim.keymap.set
 	map({ 'n', 'i' }, '<esc>', function()
 		close(win)
 		on_confirm(nil)
@@ -53,6 +46,11 @@ vim.ui.input = function(opts, on_confirm)
 		close(win)
 		on_confirm(input)
 	end, { buf = buf })
+
+	if opts.default then
+		api.nvim_buf_set_lines(buf, 0, -1, false, { opts.default })
+	end
+	vim.cmd.startinsert({ bang = true })
 end
 
 api.nvim_create_autocmd({ 'TextChanged', 'TextChangedI' }, {
@@ -61,9 +59,9 @@ api.nvim_create_autocmd({ 'TextChanged', 'TextChangedI' }, {
 		if win ~= ev.win then
 			return
 		end
-		local statuscol_width = vim.fn.strdisplaywidth(vim.wo[ev.win].statuscolumn:match('%%#Title#(.*)%%'))
-		local line_width = statuscol_width + vim.fn.strdisplaywidth(api.nvim_buf_get_lines(ev.buf, 0, 1, false)[1])
-		local width = api.nvim_win_get_width(ev.win)
+		local statuscol_width = api.nvim_strwidth(vim.wo[win].statuscolumn:match('%%#Title#(.*)%%'))
+		local line_width = statuscol_width + api.nvim_strwidth(api.nvim_buf_get_lines(ev.buf, 0, 1, false)[1])
+		local width = api.nvim_win_get_width(win)
 		if line_width >= width then
 			api.nvim_win_resize(ev.win, width + 1, -1)
 		else
