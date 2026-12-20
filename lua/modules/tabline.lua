@@ -112,7 +112,7 @@ local function sub_section(section, len)
 	for idx, sect in ipairs(section) do
 		local width = api.nvim_strwidth(sect[1])
 		sum = sum + width
-		if sum - 1 > len then
+		if sum > len then
 			if sum - len < width then
 				local byte_end = vim.str_byteindex(section[idx][1], 'utf-32', width - (sum - len) - 1)
 				section[idx][1] = section[idx][1]:sub(1, byte_end) .. '>'
