@@ -3,10 +3,10 @@ local augroup = api.nvim_create_augroup('MyInput', { clear = true })
 local min_width = 25
 
 local function close(win)
+	vim.cmd.stopinsert()
 	if api.nvim_win_is_valid(win) then
 		api.nvim_win_close(win, true)
 	end
-	vim.cmd.stopinsert()
 end
 
 local win
@@ -40,12 +40,12 @@ vim.ui.input = function(opts, on_confirm)
 	map({ 'n', 'i' }, '<esc>', function()
 		close(win)
 		on_confirm(nil)
-	end, { buf = buf })
+	end, { buf = buf, nowait = true })
 	map({ 'n', 'i' }, '<cr>', function()
 		local input = api.nvim_buf_get_lines(buf, 0, -1, false)[1]
 		close(win)
 		on_confirm(input)
-	end, { buf = buf })
+	end, { buf = buf, nowait = true })
 
 	if opts.default then
 		api.nvim_buf_set_lines(buf, 0, -1, false, { opts.default })
