@@ -36,6 +36,8 @@ return {
 						preset = 'default',
 						['<Tab>'] = { 'show_and_insert_or_accept_single', 'select_next' },
 						['<S-Tab>'] = { 'show_and_insert_or_accept_single', 'select_prev' },
+						['<C-b>'] = false,
+						['<C-d>'] = { 'scroll_documentation_up', 'fallback' },
 					},
 					completion = {
 						menu = {
