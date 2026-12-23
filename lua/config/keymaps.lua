@@ -21,7 +21,7 @@ set('n', '<S-l>', '<cmd>bnext<cr>')
 set('n', '<leader>bd', '<cmd>bdelete<cr>', { desc = 'Delete buffer' })
 set('n', '<leader>bb', '<cmd>buffer #<cr>', { desc = 'Previous buffer' })
 set('n', '<leader>bf', function()
-	local buffers = vim.tbl_filter(function (buf)
+	local buffers = vim.tbl_filter(function(buf)
 		return vim.bo[buf].filetype ~= 'fzf'
 	end, api.nvim_list_bufs())
 	local current = api.nvim_get_current_buf()
@@ -58,21 +58,58 @@ end, { expr = true, desc = 'Escape and clear hlsearch' })
 -- Multicursor
 local mcursor = require('vim._core.mcursor')
 set(
-	'n',
+	{ 'n', 'x' },
 	'<leader>n',
 	vim.schedule_wrap(function()
 		local last_reg = vim.fn.getreg('/')
-		vim.cmd('normal! *N1Qnq=')
+		local mode = api.nvim_get_mode().mode
+		if mode ~= 'n' then
+			local lines = vim.fn.getregion(vim.fn.getpos('v'), vim.fn.getpos('.'), { type = mode })
+			local selected = table.concat(lines)
+			vim.fn.setreg('/', selected)
+			vim.cmd('normal! o1Qn')
+		else
+			vim.cmd('normal! *N1Qn')
+		end
+		vim.cmd('normal! 1Q1q=')
 		vim.cmd.nohlsearch()
 		vim.fn.setreg('/', last_reg)
 	end)
 )
 set(
-	'n',
+	{ 'n', 'x' },
 	'<leader>N',
 	vim.schedule_wrap(function()
 		local last_reg = vim.fn.getreg('/')
-		vim.cmd('normal! *N1QNq=')
+		local mode = api.nvim_get_mode().mode
+		if mode ~= 'n' then
+			local lines = vim.fn.getregion(vim.fn.getpos('v'), vim.fn.getpos('.'), { type = mode })
+			local selected = table.concat(lines)
+			vim.fn.setreg('/', selected)
+			vim.cmd('normal! o1QN')
+		else
+			vim.cmd('normal! *N1QN')
+		end
+		vim.cmd('normal! 1Q1q=')
+		vim.cmd.nohlsearch()
+		vim.fn.setreg('/', last_reg)
+	end)
+)
+set(
+	{ 'n', 'x' },
+	'<leader>a',
+	vim.schedule_wrap(function()
+		local last_reg = vim.fn.getreg('/')
+		local mode = api.nvim_get_mode().mode
+		if mode ~= 'n' then
+			local lines = vim.fn.getregion(vim.fn.getpos('v'), vim.fn.getpos('.'), { type = mode })
+			local selected = table.concat(lines)
+			vim.fn.setreg('/', selected)
+			vim.cmd('normal! zqgn')
+		else
+			vim.cmd('normal! zq*')
+		end
+		vim.cmd('normal! 1q=')
 		vim.cmd.nohlsearch()
 		vim.fn.setreg('/', last_reg)
 	end)
