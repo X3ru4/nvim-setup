@@ -63,15 +63,15 @@ set(
 	vim.schedule_wrap(function()
 		local last_reg = vim.fn.getreg('/')
 		local mode = api.nvim_get_mode().mode
+		local keys = ''
 		if mode ~= 'n' then
 			local lines = vim.fn.getregion(vim.fn.getpos('v'), vim.fn.getpos('.'), { type = mode })
-			local selected = table.concat(lines)
-			vim.fn.setreg('/', selected)
-			vim.cmd('normal! o1Qn')
+			vim.fn.setreg('/', table.concat(lines))
+			keys = 'o1Qn'
 		else
-			vim.cmd('normal! *N1Qn')
+			keys = '*N1Qn'
 		end
-		vim.cmd('normal! 1Q1q=')
+		api.nvim_feedkeys(keys .. '1Q1q=', 'nx', false)
 		vim.cmd.nohlsearch()
 		vim.fn.setreg('/', last_reg)
 	end)
@@ -82,15 +82,15 @@ set(
 	vim.schedule_wrap(function()
 		local last_reg = vim.fn.getreg('/')
 		local mode = api.nvim_get_mode().mode
+		local keys = ''
 		if mode ~= 'n' then
 			local lines = vim.fn.getregion(vim.fn.getpos('v'), vim.fn.getpos('.'), { type = mode })
-			local selected = table.concat(lines)
-			vim.fn.setreg('/', selected)
-			vim.cmd('normal! o1QN')
+			vim.fn.setreg('/', table.concat(lines))
+			keys = 'o1QN'
 		else
-			vim.cmd('normal! *N1QN')
+			keys = '*N1QN'
 		end
-		vim.cmd('normal! 1Q1q=')
+		api.nvim_feedkeys(keys .. '1Q1q=', 'nx', false)
 		vim.cmd.nohlsearch()
 		vim.fn.setreg('/', last_reg)
 	end)
@@ -101,15 +101,16 @@ set(
 	vim.schedule_wrap(function()
 		local last_reg = vim.fn.getreg('/')
 		local mode = api.nvim_get_mode().mode
+		local keys = ''
 		if mode ~= 'n' then
 			local lines = vim.fn.getregion(vim.fn.getpos('v'), vim.fn.getpos('.'), { type = mode })
-			local selected = table.concat(lines)
-			vim.fn.setreg('/', selected)
-			vim.cmd('normal! zqgn')
+			vim.fn.setreg('/', table.concat(lines))
+			keys = 'zqgn'
 		else
 			vim.cmd('normal! zq*')
+			keys = 'zq*'
 		end
-		vim.cmd('normal! 1q=')
+		api.nvim_feedkeys(keys .. '1Q1q=', 'nx', false)
 		vim.cmd.nohlsearch()
 		vim.fn.setreg('/', last_reg)
 	end)
