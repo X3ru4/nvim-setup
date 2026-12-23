@@ -40,8 +40,8 @@ return {
 				},
 
 				-- blink.indent
-				BlinkIndent = { fg = colors.base_30.line },
-				BlinkIndentScope = { fg = colors.base_30.teal },
+				BlinkIndent = { fg = colors.base_30.line, bold = true },
+				BlinkIndentScope = { fg = colors.base_30.teal, bold = true },
 				-- mini.indentscope
 				MiniIndentscopeSymbol = { fg = colors.base_30.teal },
 				-- mini.diff
