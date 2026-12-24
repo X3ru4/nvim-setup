@@ -10,8 +10,8 @@ return {
 			enable = true,
 			style = function()
 				return {
-					hl.to_hex(hl.get_var('Cyan', 'Function fg')),
-					hl.to_hex(hl.get_var('Red', 'ErrorMsg fg')),
+					hl.to_hex(hl.getfg('Added')),
+					hl.to_hex(hl.getfg('Removed')),
 				}
 			end,
 			textobject = 'ic',
@@ -25,7 +25,7 @@ return {
 		local indent = {
 			enable = true,
 			style = function()
-				return hl.to_hex(hl.get_var('Line', 'NonText fg'))
+				return hl.to_hex(hl.getfg('NonText'))
 			end,
 		}
 

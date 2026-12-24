@@ -1,6 +1,5 @@
 return {
 	'nvim-mini/mini.indentscope',
-	cond = false,
 	event = 'BufReadPost',
 	keys = {
 		{

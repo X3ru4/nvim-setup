@@ -46,7 +46,7 @@
       "src": "https://github.com/nmac427/guess-indent.nvim"
     },
     "hlchunk.nvim": {
-      "rev": "7ed70ad9e0e46fb33fda1e483ec28d8de380d5e8",
+      "rev": "01a52baae6dcafdeb01ca042e8c6a1f7c7456a4b",
       "src": "https://github.com/shellRaining/hlchunk.nvim"
     },
     "lazydev.nvim": {
