@@ -2,22 +2,19 @@ local ui2 = require('vim._core.ui2')
 local api = vim.api
 
 ui2.cfg.msg.targets.default = 'msg'
-ui2.cfg.msg.msg.height = 0.35
-
+ui2.cfg.msg.msg = { height = 0.5 }
+ui2.cfg.msg.pager = { height = 0.8 }
 vim.keymap.set('n', 'mm', ui2.msg.msg_clear, { desc = 'Hide messages' })
 
-local ns = api.nvim_create_namespace('MyMsgUI')
-vim.ui_attach(ns, { ext_messages = true }, function(event)
-	if event ~= 'msg_show' or configured then
-		return
-	end
-	vim.schedule(function()
-		api.nvim_win_set_config(ui2.wins.msg, {
+local orig_show_msg = ui2.msg.show_msg
+ui2.msg.show_msg = function(tgt, kind, content, replace_last, append, id)
+	orig_show_msg(tgt, kind, content, replace_last, append, id)
+	if tgt == 'msg' then
+		api.nvim_win_set_config(ui2.wins[tgt], {
 			border = { '', '', '', ' ', '', '', '', ' ' },
 		})
-		api.nvim_set_option_value('winhighlight', 'NormalFloat:StatusLine,FloatBorder:StatusLine', { win = ui2.wins.msg })
-	end)
-end)
+	end
+end
 
 local echo_id
 api.nvim_create_autocmd('LspProgress', {
