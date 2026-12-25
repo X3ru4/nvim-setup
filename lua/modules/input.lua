@@ -32,6 +32,7 @@ vim.ui.input = function(opts, on_confirm)
 		col = 0,
 		style = 'minimal',
 	})
+
 	api.nvim_set_option_value('bufhidden', 'delete', { buf = buf })
 	api.nvim_set_option_value('statuscolumn', '%#Title#' .. (opts.prompt or '> ') .. '%*', { win = win })
 	api.nvim_set_option_value('winfixbuf', true, { win = win })
@@ -42,14 +43,15 @@ vim.ui.input = function(opts, on_confirm)
 		on_confirm(nil)
 	end, { buf = buf, nowait = true })
 	map({ 'n', 'i' }, '<cr>', function()
-		local input = api.nvim_buf_get_lines(buf, 0, -1, false)[1]
+		local input = api.nvim_buf_get_lines(buf, 0, 1, false)[1]
 		close(win)
 		on_confirm(input)
 	end, { buf = buf, nowait = true })
 
 	if opts.default then
-		api.nvim_buf_set_lines(buf, 0, -1, false, { opts.default })
+		api.nvim_buf_set_text(buf, 0, 0, 0, 0, opts.default)
 	end
+
 	vim.cmd.startinsert({ bang = true })
 end
 
