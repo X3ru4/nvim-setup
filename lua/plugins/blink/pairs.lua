@@ -12,13 +12,14 @@ return {
 				enabled = true,
 				cmdline = true,
 				wrap = {
-					['<C-b>'] = 'motion',
-					['<C-S-b>'] = 'motion_reverse',
+					['<C-S-b>'] = 'motion',
+					['<C-S-n>'] = 'motion_reverse',
 				},
 				pairs = {},
 			},
 			highlights = {
 				enabled = true,
+				cmdline = false,
 				groups = { 'BlinkPairs' },
 				unmatched_group = 'BlinkPairsUnmatched',
 				matchparen = {
