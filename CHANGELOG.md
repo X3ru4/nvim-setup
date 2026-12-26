@@ -1,5 +1,46 @@
 # Changelog
 
+## [1.25.0](https://github.com/X3ru4/nvim-setup/compare/v1.24.0...v1.25.0) (2026-12-26)
+
+
+### Features
+
+* **blink-cmp:** add &lt;C-d&gt; mapping to scroll documentation up and disable &lt;C-b&gt; ([ec81176](https://github.com/X3ru4/nvim-setup/commit/ec81176486e5028e57023e4a741a499fc91ff55d))
+* **config:** replace custom tabline with nvim-cokeline plugin ([0d773f7](https://github.com/X3ru4/nvim-setup/commit/0d773f7d88c5797efdf1f44de444be012625a30a))
+* **hipatterns:** add PERF, OPTIMIZE, BUG, and REVIEW patterns to MiniHipatterns ([7ee05f6](https://github.com/X3ru4/nvim-setup/commit/7ee05f666557b684a366000445e6052eff312fbf))
+* improve tabline formatting with unique head paths and better truncation and highlights ([6623c06](https://github.com/X3ru4/nvim-setup/commit/6623c063c73764efee3ef8e77b5bfa392b76d8ce))
+* **input:** set input window width to a fixed 25 columns ([fff7a6e](https://github.com/X3ru4/nvim-setup/commit/fff7a6e9bf5a2265b97aff421a386146eb5784e5))
+* **keymaps:** improve focus buffer mapping to delete all non-fzf buffers ([348b90b](https://github.com/X3ru4/nvim-setup/commit/348b90bb93c9e7552fc70f17f1f38f9b9beac20c))
+* **lsp-progress:** avoid overlap of progress window on cmdline ([ad9f639](https://github.com/X3ru4/nvim-setup/commit/ad9f639ab58b945c66820e5f3ec14eb222aa0377))
+* **lsp-progress:** display LSP progress in a floating window on the editor edge ([d5cba42](https://github.com/X3ru4/nvim-setup/commit/d5cba420ba50f73c243acd3abf03afa59fdc3644))
+* **messages:** increase default message height, add pager config, and style message border with new border layout ([958a9a1](https://github.com/X3ru4/nvim-setup/commit/958a9a1c25c089d9a76955a847273f44481cb694))
+* **mini/ai:** update LSP keybindings from al/il/ah/ih to ak/ik/aj/ij ([728cc20](https://github.com/X3ru4/nvim-setup/commit/728cc2026636f2f1290b13dfb89f4249d8b44d66))
+* **mini/indentscope:** enable try_as_border by default ([b44213b](https://github.com/X3ru4/nvim-setup/commit/b44213b716660732553ba30d82da193a4e8341b7))
+* **multicursor:** support visual mode and new &lt;leader&gt;a mapping for multicursor ([8b563e0](https://github.com/X3ru4/nvim-setup/commit/8b563e07f94d3550422e0ad693c0688fc89890f5))
+* **nvim-cokeline:** add underline to focused tabs ([f996d05](https://github.com/X3ru4/nvim-setup/commit/f996d057ab59328d6a94089467ad13e3fbe1b343))
+* **statusline:** cache mode and LSP status, update highlight groups ([1b5f8b4](https://github.com/X3ru4/nvim-setup/commit/1b5f8b41fd981d7a770acd2e6570c1a44295fba4))
+* **statusline:** use • separator instead of : for range display in statusline coordinates. ([9c9bd0c](https://github.com/X3ru4/nvim-setup/commit/9c9bd0c2fbaf006fed8a985989e06c521e30836b))
+* **tabline:** add current buffer indicator and blend TabLineBuffer background ([a60f834](https://github.com/X3ru4/nvim-setup/commit/a60f834bea174bbec37b18623ef2d34546bc5a9c))
+* **tabline:** display "[No Buffer]" when no buffers are listed ([6dfce94](https://github.com/X3ru4/nvim-setup/commit/6dfce9485255cf3e0942388433f38cde134bd338))
+* **ui:** add coordinates display to status line for visual selections ([e6e6639](https://github.com/X3ru4/nvim-setup/commit/e6e6639b95a3703b0375622c4151501316812cab))
+* **ui:** add custom tabline implementation with buffer and tab indicators ([3ebf74f](https://github.com/X3ru4/nvim-setup/commit/3ebf74f0b2de3695a07d948e8589880781b4a65b))
+
+
+### Bug Fixes
+
+* Fix &lt;leader&gt;qa keymap to quit all without force ([ae55886](https://github.com/X3ru4/nvim-setup/commit/ae55886eeb02ca2f2f0474b774553849ad8a53a8))
+* **GenTermuxColor:** perform file write and reload synchronously ([6788589](https://github.com/X3ru4/nvim-setup/commit/67885893182e0850182dda7c89b180bb22813ef3))
+* **input prompt:** correct cursor for multibyte defaults and buffer cleanup ([b216a74](https://github.com/X3ru4/nvim-setup/commit/b216a745a84cf020979acb802ab3b01cabf579ca))
+* **input:** only return first line and correctly set default text ([bfbf9a3](https://github.com/X3ru4/nvim-setup/commit/bfbf9a39e1aa896f5e44afe010ad989644c215ba))
+* **input:** set filetype of input buffer to 'input' ([f4f46a9](https://github.com/X3ru4/nvim-setup/commit/f4f46a9c5f275e7f21bec78c8d63d399eb7be6c5))
+* make vim.ui.input close properly and add nowait to mappings ([a60fc70](https://github.com/X3ru4/nvim-setup/commit/a60fc701c59bfa81927327d2316260ce0e9a0d69))
+* **snippet/lua:** correct time output formatting in Lua snippet ([301de0d](https://github.com/X3ru4/nvim-setup/commit/301de0d1f1317bbcf688d17795afa2e3eb221ae7))
+* **statusline:** correct visual selection length calculation ([226636c](https://github.com/X3ru4/nvim-setup/commit/226636cb25a3229a6994826766d91b2a0b07186a))
+* **statusline:** guard against nil searchcount values ([ef3ad00](https://github.com/X3ru4/nvim-setup/commit/ef3ad0021bd56e48bb2a0f80188f680949120d42))
+* **tabline:** fix off‑by‑one error in section truncation logic ([3e2ad5f](https://github.com/X3ru4/nvim-setup/commit/3e2ad5f9da29614cb341283db53d6638eea8fcc0))
+* **tabline:** properly update tabline on buffer changes and fix unique prefix logic for correct scrolling and display resolution ([f5d4281](https://github.com/X3ru4/nvim-setup/commit/f5d4281bf862ee474a1bbf2d0cab36f7e119f887))
+* update TabLine before file changes by adding BufFilePre autocommand ([d6ea173](https://github.com/X3ru4/nvim-setup/commit/d6ea173153fa088c4ac22603b4b8e109e99524a1))
+
 ## [1.24.0](https://github.com/X3ru4/nvim-setup/compare/v1.23.0...v1.24.0) (2026-11-27)
 
 
