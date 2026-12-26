@@ -38,14 +38,22 @@ local mode_hls = {
 	niV = 'StatusLineModeNormal',
 }
 
+local ViModeUpdate = true
+local ViModeCache = ''
 local function ViMode()
-	local mode = api.nvim_get_mode().mode
-	return '%#' .. (mode_hls[mode] or 'StatusLineModeOther') .. '# ' .. (modes[mode] or mode) .. ' %*'
+	if ViModeUpdate then
+		local mode = api.nvim_get_mode().mode
+		ViModeCache = '%#' .. (mode_hls[mode] or 'StatusLineModeOther') .. '# ' .. (modes[mode] or mode) .. ' %*'
+	end
+	ViModeUpdate = false
+	return ViModeCache
 end
 
+local LspActiveUpdate = false
 local function LspActive()
-	if next(vim.lsp.get_clients({ bufnr = 0 })) then
-		return '%$StatusLineLsp$[LSP] '
+	if LspActiveUpdate and next(vim.lsp.get_clients({ bufnr = 0 })) then
+		LspActiveUpdate = false
+		return '%$Added$[LSP] '
 	end
 	return ''
 end
@@ -53,7 +61,7 @@ end
 local function Macro()
 	local reg = vim.fn.reg_recording()
 	if reg ~= '' then
-		return '%$StatusLineMacro$@' .. reg .. ' '
+		return '%$Type$@' .. reg .. ' '
 	end
 	return ''
 end
@@ -61,7 +69,7 @@ end
 local function Search()
 	local count = vim.fn.searchcount()
 	if vim.v.hlsearch ~= 0 and count.current and count.total then
-		return '%$StatusLineSearch$' .. count.current .. '/' .. count.total .. ' '
+		return '%$SpecialChar$' .. count.current .. '/' .. count.total .. ' '
 	end
 	return ''
 end
@@ -75,7 +83,7 @@ local function StatusLine()
 		'%$StatusLineRO$',
 		vim.bo.filetype == 'help' and '%h' or '%r',
 		'%#)▕%* ',
-		vim.diagnostic.status(0),
+		vim.diagnostic.status(),
 		' %=%#StatusLineB1#▏%#(',
 		LspActive(),
 		Macro(),
@@ -101,20 +109,25 @@ hl.add_hook(function()
 	end
 
 	hl.set('StatusLineB1', { bg = hl.get_var('Black1', 'StatusLine bg') })
-	hl.set('StatusLineMacro', { fg = hl.getfg('Type') })
-	hl.set('StatusLineMacro', { fg = hl.getfg('Type') })
 	hl.set('StatusLineMod', { fg = hl.getfg('Changed'), bold = true })
 	hl.set('StatusLineRO', { fg = hl.getfg('Constant'), bold = true })
-	hl.set('StatusLineSearch', { fg = hl.getfg('SpecialChar') })
-	hl.set('StatusLineLsp', { fg = hl.getfg('Added') })
-	hl.set('StatusLineLsp', { fg = hl.getfg('Added') })
 end, true)
 
 local augroup = api.nvim_create_augroup('StatusLineAG', { clear = true })
 api.nvim_create_autocmd('ModeChanged', {
 	group = augroup,
 	pattern = '*:*',
-	command = 'redrawstatus',
+	callback = function()
+		ViModeUpdate = true
+		api.nvim__redraw({ statusline = true })
+	end,
+})
+
+api.nvim_create_autocmd('BufEnter', {
+	group = augroup,
+	callback = function()
+		LspActiveUpdate = true
+	end,
 })
 
 return StatusLine
