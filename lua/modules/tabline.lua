@@ -219,10 +219,7 @@ hl.add_hook(function()
 		fg = hl.getbg('TabLine'),
 		bg = hl.getfg('Added'),
 	})
-	hl.set('TabLineBuffer', {
-		fg = hl.getfg('TabLineFill'),
-		bg = hl.blend(hl.getbg('TabLineFill'), hl.getbg('TabLine'), 0.6),
-	})
+	hl.set('TabLineBuffer', { link = 'TabLineFill' })
 	hl.set('TabLineBufferSel', { link = 'TabLine' })
 end, true)
 
