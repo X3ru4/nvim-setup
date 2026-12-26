@@ -12,6 +12,7 @@ return {
 				enabled = true,
 				cmdline = true,
 				wrap = {
+					['<C-b>'] = false,
 					['<C-S-b>'] = 'motion',
 					['<C-S-n>'] = 'motion_reverse',
 				},
