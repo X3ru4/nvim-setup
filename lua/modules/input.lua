@@ -34,6 +34,7 @@ vim.ui.input = function(opts, on_confirm)
 	})
 
 	api.nvim_set_option_value('bufhidden', 'delete', { buf = buf })
+	api.nvim_set_option_value('filetype', 'input', { buf = buf })
 	api.nvim_set_option_value('statuscolumn', '%#Title#' .. (opts.prompt or '> ') .. '%*', { win = win })
 	api.nvim_set_option_value('winfixbuf', true, { win = win })
 	api.nvim_set_option_value('wrap', true, { win = win })
