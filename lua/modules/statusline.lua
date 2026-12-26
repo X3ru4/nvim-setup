@@ -49,10 +49,8 @@ local function ViMode()
 	return ViModeCache
 end
 
-local LspActiveUpdate = false
 local function LspActive()
-	if LspActiveUpdate and next(vim.lsp.get_clients({ bufnr = 0 })) then
-		LspActiveUpdate = false
+	if next(vim.lsp.get_clients({ bufnr = 0 })) then
 		return '%$Added$[LSP] '
 	end
 	return ''
@@ -120,13 +118,6 @@ api.nvim_create_autocmd('ModeChanged', {
 	callback = function()
 		ViModeUpdate = true
 		api.nvim__redraw({ statusline = true })
-	end,
-})
-
-api.nvim_create_autocmd('BufEnter', {
-	group = augroup,
-	callback = function()
-		LspActiveUpdate = true
 	end,
 })
 
