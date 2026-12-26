@@ -46,7 +46,7 @@
       "src": "https://github.com/nmac427/guess-indent.nvim"
     },
     "hlchunk.nvim": {
-      "rev": "01a52baae6dcafdeb01ca042e8c6a1f7c7456a4b",
+      "rev": "bca38dd7ff5e3ad06a8de7a3e72e0570fb23bca3",
       "src": "https://github.com/shellRaining/hlchunk.nvim"
     },
     "lazydev.nvim": {
@@ -86,7 +86,7 @@
       "src": "https://github.com/nvim-mini/mini.hipatterns"
     },
     "mini.icons": {
-      "rev": "5d58117d176c133f4cb5585ec8cb3450881c89a0",
+      "rev": "a1cd71362cf7dbb60dd9cdcfbd3cda9665b2b4a4",
       "src": "https://github.com/nvim-mini/mini.icons"
     },
     "mini.indentscope": {
@@ -114,7 +114,7 @@
       "src": "https://codeberg.org/mfussenegger/nvim-lint.git"
     },
     "nvim-lspconfig": {
-      "rev": "69e09c3172550c5c345ebdde6e57e9967733c0d9",
+      "rev": "f8af3741eff36b4034edcf7f624e461ce3e0d055",
       "src": "https://github.com/neovim/nvim-lspconfig"
     },
     "nvim-treesitter-textobjects": {
