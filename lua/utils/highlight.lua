@@ -3,6 +3,8 @@
 
 local M = {}
 local api = vim.api
+local bit = require('bit')
+
 M.variables = {}
 ---This is the default table used to load highlights when M.apply() is called.
 M.data = {
@@ -67,12 +69,17 @@ end
 
 ---@param name string
 ---@param opts vim.api.keyset.highlight
+---@param set? boolean
 ---@return [string, table]
-function M.modify(name, opts)
+function M.modify(name, opts, set)
 	if not M.hl_exist(name) then
 		return {}
 	end
-	return { name, vim.tbl_extend('force', M.get(name), opts) }
+	opts = vim.tbl_extend('force', M.get(name), opts)
+	if set then
+		M.set(name, opts)
+	end
+	return { name, opts }
 end
 
 ---Apply highlights from `hl_list`. If `hl_list` is empty (nil), apply the M.data[1] table instead.
