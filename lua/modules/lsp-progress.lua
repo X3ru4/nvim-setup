@@ -1,7 +1,6 @@
 local api = vim.api
 local ns = api.nvim_create_namespace('LspProgress')
-local title = '  Lsp Progress '
-local title_width = api.nvim_strwidth(title)
+local augroup = api.nvim_create_augroup('LspProgress', { clear = true })
 local win, buf, id, timer
 
 local function get_width(content)
@@ -14,7 +13,6 @@ end
 
 local function open_win(content)
 	local width = get_width(content)
-	local win_width = width < title_width and title_width or width
 
 	if not buf or not api.nvim_buf_is_valid(buf) then
 		buf = api.nvim_create_buf(false, true)
@@ -25,7 +23,6 @@ local function open_win(content)
 		win = api.nvim_open_win(buf, false, {
 			style = 'minimal',
 			relative = 'editor',
-			anchor = 'NE',
 			border = 'none',
 			focusable = false,
 			noautocmd = true,
@@ -33,11 +30,11 @@ local function open_win(content)
 			row = vim.o.lines - 2,
 			col = vim.o.columns,
 			height = 1,
-			width = win_width,
+			width = width,
 		})
 	end
 	if win and api.nvim_win_is_valid(win) then
-		api.nvim_win_resize(win, win_width, -1)
+		api.nvim_win_resize(win, width, -1)
 	end
 
 	id = api.nvim_buf_set_extmark(buf, ns, 0, 0, {
@@ -65,7 +62,7 @@ local function open_win(content)
 end
 
 api.nvim_create_autocmd('LspProgress', {
-	group = api.nvim_create_augroup('LspProgress', { clear = true }),
+	group = augroup,
 	callback = function(ev)
 		local value = ev.data.params.value
 		if not value then
@@ -94,5 +91,20 @@ api.nvim_create_autocmd('LspProgress', {
 			{ ' ' },
 		}
 		open_win(content)
+	end,
+})
+
+api.nvim_create_autocmd({ 'CmdlineEnter', 'CmdlineLeave' }, {
+	group = augroup,
+	callback = function()
+		if win and api.nvim_win_is_valid(win) then
+			vim.schedule(function()
+				api.nvim_win_set_config(win, {
+					relative = 'editor',
+					row = vim.o.lines - 2 - vim.o.cmdheight,
+					col = vim.o.columns,
+				})
+			end)
+		end
 	end,
 })
