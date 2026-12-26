@@ -11,28 +11,64 @@ local function get_width(content)
 	return api.nvim_strwidth(table.concat(t))
 end
 
-local function open_win(content)
-	local width = get_width(content)
-
+local function ensure_buf()
 	if not buf or not api.nvim_buf_is_valid(buf) then
 		buf = api.nvim_create_buf(false, true)
 		api.nvim_set_option_value('modifiable', false, { buf = buf })
 	end
+end
 
+local function ensure_win(conf)
+	conf = conf or {}
+	local default = {
+		style = 'minimal',
+		relative = 'editor',
+		border = 'none',
+		focusable = false,
+		noautocmd = true,
+	}
 	if not win or not api.nvim_win_is_valid(win) then
-		win = api.nvim_open_win(buf, false, {
-			style = 'minimal',
-			relative = 'editor',
-			border = 'none',
-			focusable = false,
-			noautocmd = true,
-			title = title,
-			row = vim.o.lines - 2,
-			col = vim.o.columns,
-			height = 1,
-			width = width,
-		})
+		win = api.nvim_open_win(buf, false, vim.tbl_deep_extend('force', default, conf))
 	end
+end
+
+local function get_content(ev)
+	local value = ev.data.params.value
+	local client = vim.lsp.get_client_by_id(ev.data.client_id).name
+	local kind = value.kind
+	local message = value.message or ''
+	local percent = value.percentage or 0
+
+	if kind == 'begin' then
+		message = 'Starting…'
+	end
+	if kind == 'end' then
+		message = 'Done ✓'
+		percent = 100
+	end
+
+	return {
+		{ ' ' },
+		{ client, 'Function' },
+		{ ': ' },
+		{ value.title .. ' ' },
+		{ percent .. '% ', 'Statement' },
+		{ message, kind == 'end' and 'Added' or 'Changed' },
+		{ ' ' },
+	}
+end
+
+local function open_win(ev)
+	local content = get_content(ev)
+	local width = get_width(content)
+	ensure_buf()
+	ensure_win({
+		row = vim.o.lines - 2,
+		col = vim.o.columns,
+		height = 1,
+		width = width,
+	})
+
 	if win and api.nvim_win_is_valid(win) then
 		api.nvim_win_resize(win, width, -1)
 	end
@@ -64,33 +100,10 @@ end
 api.nvim_create_autocmd('LspProgress', {
 	group = augroup,
 	callback = function(ev)
-		local value = ev.data.params.value
-		if not value then
+		if not ev.data.params.value then
 			return
 		end
-		local client = vim.lsp.get_client_by_id(ev.data.client_id).name
-		local kind = value.kind
-		local message = value.message or ''
-		local percent = value.percentage or 0
-
-		if kind == 'begin' then
-			message = 'Starting…'
-		end
-		if kind == 'end' then
-			message = 'Done ✓'
-			percent = 100
-		end
-
-		local content = {
-			{ ' ' },
-			{ client, 'Function' },
-			{ ': ' },
-			{ value.title .. ' ' },
-			{ percent .. '% ', 'Statement' },
-			{ message, kind == 'end' and 'Added' or 'Changed' },
-			{ ' ' },
-		}
-		open_win(content)
+		open_win(ev)
 	end,
 })
 
