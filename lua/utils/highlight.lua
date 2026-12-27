@@ -3,7 +3,6 @@
 
 local M = {}
 local api = vim.api
-local bit = require('bit')
 
 M.variables = {}
 ---This is the default table used to load highlights when M.apply() is called.
