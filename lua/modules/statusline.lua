@@ -1,5 +1,5 @@
 local api = vim.api
-local hl = require('utils.highlight')
+local hl = require('modules.highlight')
 
 local modes = {
 	n = 'Normal',

@@ -1,4 +1,4 @@
-local hl = require('utils.highlight')
+local hl = require('modules.highlight')
 local usercmd = vim.api.nvim_create_user_command
 
 usercmd('GenTermuxColor', function(opts)

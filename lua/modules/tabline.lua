@@ -212,7 +212,7 @@ local function TabLine()
 	return Buffers(tabswidth) .. '%=' .. tabs
 end
 
-local hl = require('utils.highlight')
+local hl = require('modules.highlight')
 hl.add_hook(function()
 	hl.set('TabLineTab', { link = 'TabLine' })
 	hl.set('TabLineTabSel', {

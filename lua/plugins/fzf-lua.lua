@@ -219,7 +219,7 @@ return {
 		map.set('n', 'grt', fzf.lsp_typedefs, { desc = 'LSP Typedefs' })
 		map.set('n', 'grs', fzf.lsp_document_symbols, { desc = 'LSP Document symbols' })
 
-		local hl = require('utils.highlight')
+		local hl = require('modules.highlight')
 		local fzf_hl = {
 			FzfLuaNormal = { link = 'NormalFloat' },
 			FzfLuaBorder = { link = 'FloatBorder' },

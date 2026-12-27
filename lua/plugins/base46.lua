@@ -7,7 +7,7 @@ return {
 		base46.setup(opts)
 		base46.load('gruvbox_light')
 
-		local hl = require('utils.highlight')
+		local hl = require('modules.highlight')
 		local function is_base46()
 			return vim.g.colors_name:find('base46-', 1, true)
 		end

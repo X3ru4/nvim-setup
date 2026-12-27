@@ -1,4 +1,4 @@
-local hl = require('utils.highlight')
+local hl = require('modules.highlight')
 hl.data.__cache = {
 	get = {},
 }
