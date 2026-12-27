@@ -191,7 +191,7 @@ local function Buffers(tabswidth)
 	local result = {}
 	local i, len = Buf.last_idx, 0
 	while i <= #buffers do
-		local section = complete_section(sections[i], Buf.cur_idx == i)
+		local section = complete_section(sections[i], data[i].buf == current)
 		len = len + widths[i]
 		if len >= max_width and i ~= Buf.cur_idx then
 			section = complete_section(sections[i], false, widths[i] - (len - max_width))
