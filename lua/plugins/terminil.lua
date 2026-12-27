@@ -17,7 +17,7 @@ return {
 		map('n', '<leader>tb', function()
 			tnil.open({
 				split = 'below',
-				height = math.ceil(vim.o.lines * 0.35),
+				height = math.ceil(vim.o.lines * 0.3),
 			})
 		end)
 		map('n', '<leader>ts', function()
