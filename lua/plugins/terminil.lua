@@ -14,8 +14,11 @@ return {
 		map('n', '<leader>th', function()
 			tnil.hide()
 		end)
-		map('n', '<leader>tm', function()
-			tnil.open_multiple()
+		map('n', '<leader>tb', function()
+			tnil.open({
+				split = 'below',
+				height = math.ceil(vim.o.lines * 0.35),
+			})
 		end)
 		map('n', '<leader>ts', function()
 			local behaviors = {
