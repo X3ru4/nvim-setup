@@ -53,7 +53,7 @@ autocmd('BufEnter', {
 	group = augroup,
 	once = true,
 	callback = function()
-		vim.opt.tabline = [[%!v:lua.require('modules.tabline')()]]
 		vim.opt.showtabline = 2
+		vim.opt.tabline = [[%!v:lua.require('modules.tabline')()]]
 	end,
 })
