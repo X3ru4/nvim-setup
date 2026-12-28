@@ -1,6 +1,6 @@
-return {
-	'nmac427/guess-indent.nvim',
-	event = 'VeryLazy',
+vpack.add('https://github.com/nmac427/guess-indent.nvim', {
+	on_event = { event = 'BufReadPre' },
+	module = 'guess-indent',
 	opts = {
 		filetype_exclude = { -- A list of filetypes for which the auto command gets disabled
 			'netrw',
@@ -14,4 +14,4 @@ return {
 			'alpha',
 		},
 	},
-}
+})

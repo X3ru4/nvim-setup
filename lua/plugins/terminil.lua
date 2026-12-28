@@ -1,6 +1,8 @@
-return {
-	'X3ru4/terminil.nvim',
-	event = 'VeryLazy',
+vpack.add('https://github.com/X3ru4/terminil.nvim', {
+	on_event = {
+		event = 'User',
+		pattern = 'VeryLazy',
+	},
 	config = function()
 		require('terminil').setup()
 		local map = vim.keymap.set
@@ -38,4 +40,4 @@ return {
 			tnil.switch(-1)
 		end)
 	end,
-}
+})

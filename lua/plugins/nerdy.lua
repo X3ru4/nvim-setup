@@ -1,6 +1,8 @@
-return {
-	'2kabhishek/nerdy.nvim',
-	event = 'VeryLazy',
+vpack.add('https://github.com/2kabhishek/nerdy.nvim', {
+	on_event = {
+		event = 'User',
+		pattern = 'VeryLazy',
+	},
 	config = function()
 		local copy_to_clipboard = false
 		local register = '+'
@@ -39,4 +41,4 @@ return {
 			})
 		end, { desc = 'FZF Nerdy Icons' })
 	end,
-}
+})

@@ -1,25 +1,18 @@
 vim.loader.enable()
 
--- disable runtimepath plugins
-local rtp_plugins = {
-	'fzf',
-	'gzip',
-	'man',
-	'matchit',
-	'matchparen',
-	'netrw',
-	'nvim_net_plugin',
-	'remote_plugins',
-	'rpluginzipPlugin',
-	'tarPlugin',
-	'tutor_mode_plugin',
-	'zipPlugin',
-}
-
-for _, name in ipairs(rtp_plugins) do
-	vim.g['loaded_' .. name] = 1
-end
-
+-- Disable default plugins
+vim.g.loaded_fzf = 1
+vim.g.loaded_gzip = 1
+vim.g.loaded_man = 1
+vim.g.loaded_matchit = 1
+vim.g.loaded_matchparen = 1
+vim.g.loaded_netrw = 1
+vim.g.loaded_nvim_net_plugin = 1
+vim.g.loaded_remote_plugins = 1
+vim.g.loaded_rpluginzipPlugin = 1
+vim.g.loaded_tarPlugin = 1
+vim.g.loaded_tutor_mode_plugin = 1
+vim.g.loaded_zipPlugin = 1
 vim.g.termfeatures = { osc52 = false }
 vim.g.mapleader = ' '
 vim.g.maplocalleader = '\\'
@@ -27,8 +20,8 @@ vim.opt.statusline = [[%!v:lua.require('modules.statusline')()]]
 
 require('vim._core.ui2').enable({ enable = true })
 require('config.options')
+require('plugins')
 require('modules.input')
-require('config.zpack')
 require('config.keymaps')
 require('config.autocmds')
 require('config.usercmds')
