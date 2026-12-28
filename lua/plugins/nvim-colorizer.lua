@@ -1,7 +1,6 @@
-return {
-	'catgoose/nvim-colorizer.lua',
-	event = 'BufReadPost',
-	cmd = 'ColorizerToggle',
+vpack.add('https://github.com/catgoose/nvim-colorizer.lua', {
+	on_event = { event = 'BufReadPost' },
+	module = 'colorizer',
 	opts = {
 		options = {
 			parsers = {
@@ -35,4 +34,4 @@ return {
 		-- 	'mininotify-history',
 		-- },
 	},
-}
+})

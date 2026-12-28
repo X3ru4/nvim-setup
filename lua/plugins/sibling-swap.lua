@@ -1,11 +1,6 @@
-return {
-	'Wansmer/sibling-swap.nvim',
-	keys = {
-		{ '<leader>sh', desc = 'Swap left' },
-		{ '<leader>sl', desc = 'Swap right' },
-		{ '<leader>soh', desc = 'Swap opp left' },
-		{ '<leader>sol', desc = 'Swap opp right' },
-	},
+vpack.add('https://github.com/Wansmer/sibling-swap.nvim', {
+	on_event = { event = 'BufReadPost' },
+	module = 'sibling-swap',
 	opts = {
 		keymaps = {
 			['<leader>sl'] = 'swap_with_right',
@@ -14,4 +9,4 @@ return {
 			['<leader>soh'] = 'swap_with_left_with_opp',
 		},
 	},
-}
+})

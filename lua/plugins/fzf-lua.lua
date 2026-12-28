@@ -1,6 +1,8 @@
-return {
-	'ibhagwan/fzf-lua',
-	event = 'VeryLazy',
+vpack.add('https://github.com/ibhagwan/fzf-lua', {
+	on_event = {
+		event = 'User',
+		pattern = 'VeryLazy',
+	},
 	config = function()
 		require('fzf-lua').setup({
 			ui_select = {},
@@ -238,7 +240,6 @@ return {
 			FzfLuaFzfPointer = { link = 'Keyword' },
 			FzfLuaFzfHeader = { link = 'LineNr' },
 			FzfLuaFzfPrompt = { link = 'MoreMsg' },
-
 			FzfLuaPreviewNormal = { link = 'Normal' },
 			FzfLuaPreviewBorder = { link = 'Normal' },
 		}
@@ -247,8 +248,7 @@ return {
 			fzf_hl.FzfLuaFzfMatch = { fg = hl.getfg('Directory'), bold = true }
 			fzf_hl.FzfLuaCursorLine = { bg = hl.getbg('CursorLine'), bold = true }
 			fzf_hl.FzfLuaPreviewTitle = { fg = hl.variables.Black, bg = hl.getfg('Added') }
-
 			hl.apply(fzf_hl)
-		end)
+		end, true)
 	end,
-}
+})

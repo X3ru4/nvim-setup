@@ -1,6 +1,6 @@
-return {
-	'X3ru4/boole.nvim',
-	event = 'BufReadPost',
+vpack.add('https://github.com/X3ru4/boole.nvim', {
+	on_event = { event = 'BufReadPost' },
+	module = 'boole',
 	---@module 'boole'
 	---@type boole.config
 	opts = {
@@ -14,4 +14,4 @@ return {
 		},
 		maximum_loop = false,
 	},
-}
+})

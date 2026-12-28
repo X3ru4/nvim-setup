@@ -1,6 +1,9 @@
-return {
-	'romus204/tree-sitter-manager.nvim',
-	event = 'VeryLazy',
+vpack.add('https://github.com/romus204/tree-sitter-manager.nvim', {
+	on_event = {
+		event = 'User',
+		pattern = 'VeryLazy',
+	},
+	module = 'tree-sitter-manager',
 	opts = {
 		-- list of parsers to install automatically
 		ensure_installed = {
@@ -18,4 +21,4 @@ return {
 		min_width = 40,
 		min_height = 25,
 	},
-}
+})

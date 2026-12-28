@@ -1,7 +1,8 @@
-return {
-	'nvim-treesitter/nvim-treesitter-textobjects',
-	branch = 'main',
-	event = 'VeryLazy',
+vpack.add({
+	src = 'https://github.com/nvim-treesitter/nvim-treesitter-textobjects',
+	version = 'main',
+}, {
+	on_event = { event = 'BufReadPost' },
 	init = function()
 		vim.g.no_plugin_maps = true
 	end,
@@ -67,4 +68,4 @@ return {
 			ts_select.select_textobject('@loop.inner', 'textobjects')
 		end)
 	end,
-}
+})

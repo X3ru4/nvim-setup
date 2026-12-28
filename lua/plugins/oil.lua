@@ -1,18 +1,14 @@
-return {
-	'stevearc/oil.nvim',
-	cmd = 'Oil',
-	keys = {
-		{ '<leader>e', '<cmd>Oil<cr>', desc = 'Open oil home' },
-		{ '<leader>E', '<cmd>Oil .<cr>', desc = 'Open oil' },
-		'gf',
+vpack.add('https://github.com/stevearc/oil.nvim', {
+	on_event = {
+		event = 'User',
+		pattern = 'VeryLazy',
 	},
 	config = function()
-		local Fzf = require('fzf-lua')
-		local Oil = require('oil')
+		local oil = require('oil')
 
 		function _G.get_oil_winbar()
 			local bufnr = vim.api.nvim_win_get_buf(vim.g.statusline_winid)
-			local dir = Oil.get_current_dir(bufnr)
+			local dir = oil.get_current_dir(bufnr)
 			if dir then
 				return '%#Label#' .. vim.fn.fnamemodify(dir, ':~')
 			else
@@ -29,30 +25,12 @@ return {
 			plugin = '~/.local/share/nvim/site/pack/core/opt/',
 		}
 
-		local function advance_open()
-			vim.ui.input({ prompt = prompt, completion = 'file' }, function(input)
-				if input then
-					if input:sub(1, 1) == '@' then
-						local what = input:sub(2)
-						local dir = alias[what]
-						if dir then
-							Oil.open(dir)
-						else
-							local ok, stdpath = pcall(vim.fn.stdpath, what)
-							if ok and type(stdpath) == 'string' then
-								Oil.open(stdpath)
-							else
-								vim.notify('Where "' .. what .. '"?', vim.log.levels.INFO, { title = 'oil.nvim', icon = '󰏇 ' })
-							end
-						end
-					else
-						Oil.open(input)
-					end
-				end
-			end)
-		end
+		vim.keymap.set('n', '<leader>e', oil.open, { desc = 'Open Oil' })
+		vim.keymap.set('n', '<leader>E', function()
+			oil.open('.')
+		end, { desc = 'Open Oil' })
 
-		Oil.setup({
+		oil.setup({
 			win_options = {
 				winbar = '%!v:lua.get_oil_winbar()',
 			},
@@ -81,28 +59,27 @@ return {
 				['gs'] = { 'actions.change_sort', mode = 'n' },
 				['gx'] = 'actions.open_external',
 				['gw'] = {
-					advance_open,
-					mode = 'n',
-				},
-				['gf'] = {
 					function()
-						vim.ui.input({ prompt = prompt, completion = 'file', default = '~/' }, function(input)
+						vim.ui.input({ prompt = prompt, completion = 'file' }, function(input)
 							if input then
-								Oil.open(input)
+								if input:sub(1, 1) == '@' then
+									local what = input:sub(2)
+									local dir = alias[what]
+									if dir then
+										oil.open(dir)
+									else
+										local ok, stdpath = pcall(vim.fn.stdpath, what)
+										if ok and type(stdpath) == 'string' then
+											oil.open(stdpath)
+										else
+											vim.notify('Where "' .. what .. '"?', vim.log.levels.INFO, { title = 'oil.nvim', icon = '󰏇 ' })
+										end
+									end
+								else
+									oil.open(input)
+								end
 							end
 						end)
-					end,
-					mode = 'n',
-				},
-				['<leader>ff'] = {
-					function()
-						Fzf.files({ cwd = Oil.get_current_dir(0) })
-					end,
-					mode = 'n',
-				},
-				['<leader>fg'] = {
-					function()
-						Fzf.live_grep({ cwd = Oil.get_current_dir(0) })
 					end,
 					mode = 'n',
 				},
@@ -115,4 +92,26 @@ return {
 			},
 		})
 	end,
-}
+})
+
+vpack.add('https://github.com/malewicz1337/oil-git.nvim', {
+	on_event = {
+		event = 'FileType',
+		pattern = 'oil',
+	},
+	module = 'oil-git',
+	opts = {
+		show_branch = false,
+		highlights = {
+			OilGitAdded = { link = 'Added' },
+			OilGitBranch = { link = 'Keyword' },
+			OilGitModified = { link = 'Changed' },
+			OilGitRenamed = { link = 'Changed' },
+			OilGitDeleted = { link = 'Removed' },
+			OilGitCopied = { link = 'DiagnosticHint' },
+			OilGitConflict = { link = 'Function' },
+			OilGitUntracked = { link = 'Comment' },
+			OilGitIgnored = { link = 'Ignore' },
+		},
+	},
+})

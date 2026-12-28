@@ -1,6 +1,8 @@
-return {
-	url = 'https://codeberg.org/andyg/leap.nvim',
-	event = 'VeryLazy',
+vpack.add('https://codeberg.org/andyg/leap.nvim', {
+	on_event = {
+		event = 'User',
+		pattern = 'VeryLazy',
+	},
 	config = function()
 		local map = vim.keymap.set
 		map({ 'n', 'x', 'o' }, 's', '<Plug>(leap)')
@@ -12,4 +14,4 @@ return {
 			})
 		end)
 	end,
-}
+})
