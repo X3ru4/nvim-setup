@@ -16,7 +16,7 @@ VPack.add({
 -- blink.cmp and blink.pairs depend on this plugin.
 VPack.add('https://github.com/saghen/blink.lib', {
 	on_event = { event = 'User', pattern = 'VeryLazy' },
-	on_require = {
+	needed_for = {
 		'https://github.com/saghen/blink.cmp',
 		'https://github.com/saghen/blink.pairs',
 	},
