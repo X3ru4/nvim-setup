@@ -13,7 +13,6 @@ set(
 	[[<cmd>let &background=&background ==# 'dark' ? 'light' : 'dark'<cr>]],
 	{ desc = 'Toggle background' }
 )
-set({ 'n', 'x' }, '<leader>v', '<cmd>norm gg0vG$h<cr>', { desc = 'Select all' })
 set({ 'n', 'x' }, 'zh', 'zH', { desc = 'Horizontal scroll like "zH"' })
 set({ 'n', 'x' }, 'zl', 'zL', { desc = 'Horizontal scroll like "zL"' })
 set('n', '<S-h>', '<cmd>bprevious<cr>')
