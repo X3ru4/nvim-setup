@@ -1,13 +1,3 @@
-local api = vim.api
-local augroup = api.nvim_create_augroup('vippack', { clear = true })
-local build = {}
-local needed_for = {}
-local loaded_plugins = {}
-local M = {}
-
-M.plugins = {}
-M.lazy = {} -- Lazyload utilities
-
 ---@alias vpack.PlugData { spec: vim.pack.Spec, path: string }
 
 ---@class vpack.Spec
@@ -15,21 +5,34 @@ M.lazy = {} -- Lazyload utilities
 ---@field build? fun(plug_data: vpack.PlugData)
 ---@field init? fun(plug_data: vpack.PlugData)
 ---@field config? fun(plug_data: vpack.PlugData)
----@field module? string
----@field opts? table
+---@field module? string Specify the name of the module to be loaded. require(`module`).setup(`opts`)
+---@field opts? table  A shorter way to use require(`module`).setup(`opts`)
 ---@field on_event? { event: vim.api.keyset.events|vim.api.keyset.events[], pattern?: string|string[] }
----@field needed_for? string[]
+---@field needed_for? string[] Declare the plugins that need to be loaded with this plugin.
 
----@param f? function
+local api = vim.api
+local augroup = api.nvim_create_augroup('vippack', { clear = true })
+---@type [string, fun(plug_data: vpack.PlugData)?]
+local build = {}
+---@type [string, vpack.PlugData?]
+local needed_for = {}
+---@type [string, boolean?]
+local loaded_plugins = {}
+local M = {}
+
+M.plugins = {}
+M.lazy = {} -- Lazyload utilities
+
+---@param f? function|any
 ---@param ... any
 local function checkf(f, ...)
-	if f then
+	if type(f) == 'function' then
 		f(...)
 	end
 end
 
 function M.is_loaded(src)
-	return loaded_plugins[src] == nil and false or loaded_plugins[src]
+	return loaded_plugins[src] ~= nil and loaded_plugins[src] or false
 end
 
 ---@type fun(name: string)
@@ -43,7 +46,10 @@ local function setup(plug_data)
 		return
 	end
 	if needed_for[spec.src] then
-		setup(needed_for[spec.src])
+		for _, p in ipairs(needed_for[spec.src]) do
+			setup(p)
+		end
+		needed_for[spec.src] = nil
 	end
 	build[spec.src] = data.build
 	checkf(data.init, plug_data)
@@ -168,9 +174,9 @@ function M.add(spec, data)
 	s.data = data
 	if data and data.needed_for then
 		for _, src in ipairs(data.needed_for) do
-			local d = s.data
-			s.data = nil
-			needed_for[src] = { spec = s, data = d }
+			needed_for[src] = needed_for[src] or {}
+			s.name = s.name or s.src:gsub('%.git', ''):match('[^/]+$')
+			table.insert(needed_for[src], { spec = s })
 		end
 	end
 	table.insert(M.plugins, s)
