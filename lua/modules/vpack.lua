@@ -95,6 +95,9 @@ function M.setup()
 		callback = function(ev)
 			local data = ev.data
 			if data.kind == 'install' or data.kind == 'update' then
+				if not data.active then
+					vim.cmd.packadd(data.spec.name)
+				end
 				checkf(build[data.spec.src], data)
 			end
 		end,
@@ -106,6 +109,13 @@ function M.setup()
 			api.nvim_exec_autocmds('User', { pattern = 'VeryLazy' })
 		end),
 	})
+
+	_G.vpack = require('modules.vpack')
+
+	for name, _ in vim.fs.dir(vim.fn.stdpath('config') .. '/lua/plugins') do
+		local module = name:sub(1, name:find('.', 1, true) - 1)
+		require('plugins.' .. module)
+	end
 
 	vim.pack.add(M.plugins, {
 		load = M.load,
