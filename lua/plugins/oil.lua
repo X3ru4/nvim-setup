@@ -1,4 +1,4 @@
-vpack.add('https://github.com/stevearc/oil.nvim', {
+VPack.add('https://github.com/stevearc/oil.nvim', {
 	on_event = {
 		event = 'User',
 		pattern = 'VeryLazy',
@@ -94,7 +94,7 @@ vpack.add('https://github.com/stevearc/oil.nvim', {
 	end,
 })
 
-vpack.add('https://github.com/malewicz1337/oil-git.nvim', {
+VPack.add('https://github.com/malewicz1337/oil-git.nvim', {
 	on_event = {
 		event = 'FileType',
 		pattern = 'oil',

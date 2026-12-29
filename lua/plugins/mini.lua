@@ -1,4 +1,4 @@
-vpack.add('https://github.com/nvim-mini/mini.icons', {
+VPack.add('https://github.com/nvim-mini/mini.icons', {
 	opts = {
 		lsp = {
 			['function'] = { glyph = '' },
@@ -6,7 +6,7 @@ vpack.add('https://github.com/nvim-mini/mini.icons', {
 	},
 })
 
-vpack.add('https://github.com/nvim-mini/mini.nvim', {
+VPack.add('https://github.com/nvim-mini/mini.nvim', {
 	on_event = {
 		event = 'User',
 		pattern = 'VeryLazy',
@@ -48,37 +48,42 @@ vpack.add('https://github.com/nvim-mini/mini.nvim', {
 		})
 
 		---Module MiniAlign
-		-- Module mappings. Use `''` (empty string) to disable one.
-		require('mini.align').setup({
-			mappings = {
-				start = 'ga',
-				start_with_preview = 'gA',
-			},
+		VPack.lazy.on_keys({
+			{ mode = { 'n', 'x' }, keys = 'ga', opts = { desc = 'Align' } },
+			{ mode = { 'n', 'x' }, keys = 'gA', opts = { desc = 'Align with preview' } },
+		}, function()
+			-- Module mappings. Use `''` (empty string) to disable one.
+			require('mini.align').setup({
+				mappings = {
+					start = 'ga',
+					start_with_preview = 'gA',
+				},
 
-			-- Modifiers changing alignment steps and/or options
+				-- Modifiers changing alignment steps and/or options
 
-			-- Default options controlling alignment process
-			options = {
-				split_pattern = '',
-				justify_side = 'left',
-				merge_delimiter = '',
-			},
+				-- Default options controlling alignment process
+				options = {
+					split_pattern = '',
+					justify_side = 'left',
+					merge_delimiter = '',
+				},
 
-			-- Default steps performing alignment (if `nil`, default is used)
-			steps = {
-				pre_split = {},
-				split = nil,
-				pre_justify = {},
-				justify = nil,
-				pre_merge = {},
-				merge = nil,
-			},
+				-- Default steps performing alignment (if `nil`, default is used)
+				steps = {
+					pre_split = {},
+					split = nil,
+					pre_justify = {},
+					justify = nil,
+					pre_merge = {},
+					merge = nil,
+				},
 
-			-- Whether to disable showing non-error feedback
-			-- This also affects (purely informational) helper messages shown after
-			-- idle time if user input is required.
-			silent = true,
-		})
+				-- Whether to disable showing non-error feedback
+				-- This also affects (purely informational) helper messages shown after
+				-- idle time if user input is required.
+				silent = true,
+			})
+		end)
 
 		--- Module
 		local MiniClue = require('mini.clue')
@@ -149,20 +154,22 @@ vpack.add('https://github.com/nvim-mini/mini.nvim', {
 		})
 
 		--- Module MiniDiff
-		vim.keymap.set('n', '<leader>go', function()
-			MiniDiff.toggle_overlay(0)
-		end, { desc = 'Toggle diff overlay' })
-		require('mini.diff').setup({
-			view = {
-				-- Visualization style. Possible values are 'sign' and 'number'.
-				---@type "sign"|"number"
-				style = 'number',
+		VPack.lazy.on_event('BufReadPost', '*', function()
+			vim.keymap.set('n', '<leader>go', function()
+				MiniDiff.toggle_overlay(0)
+			end, { desc = 'Toggle diff overlay' })
+			require('mini.diff').setup({
+				view = {
+					-- Visualization style. Possible values are 'sign' and 'number'.
+					---@type "sign"|"number"
+					style = 'number',
 
-				-- Signs used for hunks with 'sign' view
-				-- signs = { add = '', change = '', delete = '' },
-				signs = { add = '▎', change = '▎', delete = '▎' },
-			},
-		})
+					-- Signs used for hunks with 'sign' view
+					-- signs = { add = '', change = '', delete = '' },
+					signs = { add = '▎', change = '▎', delete = '▎' },
+				},
+			})
+		end)
 
 		--- Module MiniGit
 		require('mini.git').setup()
@@ -187,38 +194,53 @@ vpack.add('https://github.com/nvim-mini/mini.nvim', {
 		})
 
 		--- Module MiniIndentscope
-		require('mini.indentscope').setup({
-			draw = {
-				delay = 0,
-				-- disable animation
-				-- animation = function()
-				-- 	return 0
-				-- end,
-			},
-			options = {
-				-- Whether to first check input line to be a border of adjacent scope.
-				-- Use it if you want to place cursor on function header to get scope of
-				-- its body.
-				try_as_border = true,
-			},
-			symbol = '│',
-		})
+		VPack.lazy.on_event('BufReadPost', '*', function()
+			require('mini.indentscope').setup({
+				draw = {
+					delay = 0,
+					-- disable animation
+					-- animation = function()
+					-- 	return 0
+					-- end,
+				},
+				options = {
+					-- Whether to first check input line to be a border of adjacent scope.
+					-- Use it if you want to place cursor on function header to get scope of
+					-- its body.
+					try_as_border = true,
+				},
+				symbol = '│',
+			})
+		end)
 
 		--- Module MiniMove
-		require('mini.move').setup()
+		VPack.lazy.on_keys({
+			{ mode = { 'n', 'x' }, keys = '<A-h>' },
+			{ mode = { 'n', 'x' }, keys = '<A-l>' },
+			{ mode = { 'n', 'x' }, keys = '<A-j>' },
+			{ mode = { 'n', 'x' }, keys = '<A-k>' },
+		}, require('mini.move').setup)
 
 		--- Module MiniSurround
-		require('mini.surround').setup({
-			mappings = {
-				add = '<leader>sa',
-				delete = '<leader>sd',
-				find = '<leader>sf',
-				find_left = '<leader>sF',
-				replace = '<leader>sr',
-				suffix_last = 'l',
-				suffix_next = 'n',
-			},
-			silent = true,
-		})
+		VPack.lazy.on_keys({
+			{ mode = { 'n', 'x' }, keys = '<leader>sa' },
+			{ mode = { 'n', 'x' }, keys = '<leader>sd' },
+			{ mode = { 'n', 'x' }, keys = '<leader>sf' },
+			{ mode = { 'n', 'x' }, keys = '<leader>sF' },
+			{ mode = { 'n', 'x' }, keys = '<leader>sr' },
+		}, function()
+			require('mini.surround').setup({
+				mappings = {
+					add = '<leader>sa',
+					delete = '<leader>sd',
+					find = '<leader>sf',
+					find_left = '<leader>sF',
+					replace = '<leader>sr',
+					suffix_last = 'l',
+					suffix_next = 'n',
+				},
+				silent = true,
+			})
+		end)
 	end,
 })

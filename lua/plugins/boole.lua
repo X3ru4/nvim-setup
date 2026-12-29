@@ -1,4 +1,4 @@
-vpack.add('https://github.com/X3ru4/boole.nvim', {
+VPack.add('https://github.com/X3ru4/boole.nvim', {
 	on_event = { event = 'BufReadPost' },
 	module = 'boole',
 	---@module 'boole'

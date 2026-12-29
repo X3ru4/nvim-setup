@@ -1,4 +1,4 @@
-vpack.add('https://codeberg.org/andyg/leap.nvim', {
+VPack.add('https://codeberg.org/andyg/leap.nvim', {
 	on_event = {
 		event = 'User',
 		pattern = 'VeryLazy',

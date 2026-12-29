@@ -1,5 +1,5 @@
-vpack.add('https://github.com/catgoose/nvim-colorizer.lua', {
-	on_event = { event = 'BufReadPost' },
+VPack.add('https://github.com/catgoose/nvim-colorizer.lua', {
+	on_event = { event = 'BufReadPre' },
 	module = 'colorizer',
 	opts = {
 		options = {

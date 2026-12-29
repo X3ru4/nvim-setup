@@ -1,4 +1,4 @@
-vpack.add('https://github.com/stevearc/conform.nvim', {
+VPack.add('https://github.com/stevearc/conform.nvim', {
 	on_event = { event = 'BufReadPost' },
 	init = function()
 		vim.o.formatexpr = [[v:lua.require'conform'.formatexpr()]]

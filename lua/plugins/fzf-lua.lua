@@ -1,4 +1,4 @@
-vpack.add('https://github.com/ibhagwan/fzf-lua', {
+VPack.add('https://github.com/ibhagwan/fzf-lua', {
 	on_event = {
 		event = 'User',
 		pattern = 'VeryLazy',

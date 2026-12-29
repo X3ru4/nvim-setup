@@ -1,4 +1,4 @@
-vpack.add('https://github.com/folke/persistence.nvim', {
+VPack.add('https://github.com/folke/persistence.nvim', {
 	on_event = {
 		event = 'User',
 		pattern = 'VeryLazy',

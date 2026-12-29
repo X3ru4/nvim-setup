@@ -1,4 +1,4 @@
-vpack.add({
+VPack.add({
 	src = 'https://github.com/folke/lazydev.nvim',
 }, {
 	on_event = {
@@ -14,14 +14,14 @@ vpack.add({
 })
 
 -- blink.cmp and blink.pairs depend on this plugin.
-vpack.add('https://github.com/saghen/blink.lib', {
+VPack.add('https://github.com/saghen/blink.lib', {
 	on_event = { event = 'User', pattern = 'VeryLazy' },
 })
 
 local blink_cmp_event = { event = { 'InsertEnter', 'CmdlineEnter' } }
-vpack.add('https://github.com/timrydefalk/blink-cmp-emoji', { on_event = blink_cmp_event })
-vpack.add('https://github.com/rafamadriz/friendly-snippets', { on_event = blink_cmp_event })
-vpack.add('https://github.com/saghen/blink.cmp', {
+VPack.add('https://github.com/timrydefalk/blink-cmp-emoji', { on_event = blink_cmp_event })
+VPack.add('https://github.com/rafamadriz/friendly-snippets', { on_event = blink_cmp_event })
+VPack.add('https://github.com/saghen/blink.cmp', {
 	on_event = blink_cmp_event,
 	build = function()
 		require('blink.cmp').build():pwait()
@@ -120,7 +120,7 @@ vpack.add('https://github.com/saghen/blink.cmp', {
 	},
 })
 
-vpack.add({
+VPack.add({
 	src = 'https://github.com/saghen/blink.pairs',
 	version = vim.version.range('*'),
 }, {
@@ -158,7 +158,7 @@ vpack.add({
 	end,
 })
 
-vpack.add('https://github.com/saghen/blink.indent', {
+VPack.add('https://github.com/saghen/blink.indent', {
 	enable = false,
 	on_event = { event = 'BufReadPost' },
 	---@module 'blink.indent'

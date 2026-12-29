@@ -1,4 +1,4 @@
-vpack.add('https://github.com/nmac427/guess-indent.nvim', {
+VPack.add('https://github.com/nmac427/guess-indent.nvim', {
 	on_event = { event = 'BufReadPre' },
 	module = 'guess-indent',
 	opts = {

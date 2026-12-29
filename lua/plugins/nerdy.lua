@@ -1,4 +1,4 @@
-vpack.add('https://github.com/2kabhishek/nerdy.nvim', {
+VPack.add('https://github.com/2kabhishek/nerdy.nvim', {
 	on_event = {
 		event = 'User',
 		pattern = 'VeryLazy',
