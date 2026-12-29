@@ -2,12 +2,11 @@
   "benchmark": {
     "prefix": "bm",
     "body": [
-      "local count = 1000",
       "local start_time = vim.uv.hrtime()",
-      "for _ = 1, count do",
+      "for _ = 1, ${1:1000} do",
       "\t$0",
       "end",
-      "vim.print('Time: ' .. ((vim.uv.hrtime() - start_time) / 1000000 / count) .. 'ms')"
+      "vim.print('Time: ' .. ((vim.uv.hrtime() - start_time) / 1000000 / $1) .. 'ms')"
     ]
   }
 }
