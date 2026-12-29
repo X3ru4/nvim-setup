@@ -13,8 +13,8 @@ vim.g.loaded_rpluginzipPlugin = 1
 vim.g.loaded_tarPlugin = 1
 vim.g.loaded_tutor_mode_plugin = 1
 vim.g.loaded_zipPlugin = 1
-vim.g.termfeatures = { osc52 = false }
 
+vim.g.termfeatures = { osc52 = false }
 vim.g.mapleader = ' '
 vim.g.maplocalleader = '\\'
 vim.opt.statusline = [[%!v:lua.require('modules.statusline')()]]
