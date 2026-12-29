@@ -6,17 +6,16 @@ local M = {}
 M.plugins = {}
 M.lazy = {} -- Lazyload utilities
 
----@alias packload.PlugData { spec: vim.pack.Spec, path: string }
+---@alias vpack.PlugData { spec: vim.pack.Spec, path: string }
 
----@class packload.Spec
----@field build? fun(plug_data: packload.PlugData)
+---@class vpack.Spec
+---@field enable? boolean
+---@field build? fun(plug_data: vpack.PlugData)
+---@field init? fun(plug_data: vpack.PlugData)
+---@field config? fun(plug_data: vpack.PlugData)
 ---@field module? string
 ---@field opts? table
----@field config? fun(plug_data: packload.PlugData)
----@field init? fun(plug_data: packload.PlugData)
 ---@field on_event? { event: vim.api.keyset.events|vim.api.keyset.events[], pattern?: string|string[] }
----@field dependencies? string|string[]
----@field enable? boolean
 
 ---@param f? function
 ---@param ... any
@@ -29,9 +28,9 @@ end
 ---@type fun(name: string)
 local packadd = vim.cmd.packadd
 
----@param plug_data packload.PlugData
+---@param plug_data vpack.PlugData
 local function setup(plug_data)
-	local data = plug_data.spec.data or {} ---@type packload.Spec
+	local data = plug_data.spec.data or {} ---@type vpack.Spec
 	if data.enable == false then
 		return
 	end
@@ -133,9 +132,9 @@ function M.clean(force)
 	}, false)
 end
 
----@param plug_data packload.PlugData
+---@param plug_data vpack.PlugData
 function M.load(plug_data)
-	local data = plug_data.spec.data ---@type packload.Spec
+	local data = plug_data.spec.data ---@type vpack.Spec
 	if data and data.on_event then
 		M.lazy.on_event(data.on_event.event, data.on_event.pattern, function()
 			setup(plug_data)
@@ -146,7 +145,7 @@ function M.load(plug_data)
 end
 
 ---@param spec string|vim.pack.Spec
----@param data? packload.Spec
+---@param data? vpack.Spec
 function M.add(spec, data)
 	local s = {}
 	if type(spec) == 'string' then
