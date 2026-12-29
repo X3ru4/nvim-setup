@@ -1,6 +1,8 @@
 local api = vim.api
 local augroup = api.nvim_create_augroup('vippack', { clear = true })
 local build = {}
+local on_require = {}
+local loaded = {}
 local M = {}
 
 M.plugins = {}
@@ -16,6 +18,7 @@ M.lazy = {} -- Lazyload utilities
 ---@field module? string
 ---@field opts? table
 ---@field on_event? { event: vim.api.keyset.events|vim.api.keyset.events[], pattern?: string|string[] }
+---@field on_require? string[]
 
 ---@param f? function
 ---@param ... any
@@ -25,14 +28,21 @@ local function checkf(f, ...)
 	end
 end
 
+function M.is_loaded(src)
+	return loaded[src] == nil and false or loaded[src]
+end
+
 ---@type fun(name: string)
 local packadd = vim.cmd.packadd
 
 ---@param plug_data vpack.PlugData
 local function setup(plug_data)
 	local data = plug_data.spec.data or {} ---@type vpack.Spec
-	if data.enable == false then
+	if data.enable == false or M.is_loaded(plug_data.spec.src) then
 		return
+	end
+	if on_require[plug_data.spec.src] then
+		setup(on_require[plug_data.spec.src])
 	end
 	build[plug_data.spec.src] = data.build
 	checkf(data.init, plug_data)
@@ -43,6 +53,7 @@ local function setup(plug_data)
 	else
 		checkf(data.config, plug_data)
 	end
+	loaded[plug_data.spec.src] = true
 end
 
 ---@param event vim.api.keyset.events|vim.api.keyset.events[]
@@ -63,7 +74,7 @@ end
 ---@param opts? vim.keymap.set.Opts
 ---@param feedkeys? boolean
 local function on_keys(mode, keys, callback, opts, feedkeys)
-	feedkeys = feedkeys == nil and true or false
+	feedkeys = feedkeys == nil and true or feedkeys
 	vim.keymap.set(mode, keys, function()
 		vim.keymap.del(mode, keys)
 		callback()
@@ -154,6 +165,13 @@ function M.add(spec, data)
 		s = spec
 	end
 	s.data = data
+	if data and data.on_require then
+		for _, src in ipairs(data.on_require) do
+			local d = s.data
+			s.data = nil
+			on_require[src] = { spec = s, data = d }
+		end
+	end
 	table.insert(M.plugins, s)
 end
 
