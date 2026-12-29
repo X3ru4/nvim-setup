@@ -1,8 +1,8 @@
 local api = vim.api
 local augroup = api.nvim_create_augroup('vippack', { clear = true })
 local build = {}
-local on_require = {}
-local loaded = {}
+local needed_for = {}
+local loaded_plugins = {}
 local M = {}
 
 M.plugins = {}
@@ -18,7 +18,7 @@ M.lazy = {} -- Lazyload utilities
 ---@field module? string
 ---@field opts? table
 ---@field on_event? { event: vim.api.keyset.events|vim.api.keyset.events[], pattern?: string|string[] }
----@field on_require? string[]
+---@field needed_for? string[]
 
 ---@param f? function
 ---@param ... any
@@ -29,7 +29,7 @@ local function checkf(f, ...)
 end
 
 function M.is_loaded(src)
-	return loaded[src] == nil and false or loaded[src]
+	return loaded_plugins[src] == nil and false or loaded_plugins[src]
 end
 
 ---@type fun(name: string)
@@ -38,22 +38,23 @@ local packadd = vim.cmd.packadd
 ---@param plug_data vpack.PlugData
 local function setup(plug_data)
 	local data = plug_data.spec.data or {} ---@type vpack.Spec
-	if data.enable == false or M.is_loaded(plug_data.spec.src) then
+	local spec = plug_data.spec
+	if data.enable == false or M.is_loaded(spec.src) then
 		return
 	end
-	if on_require[plug_data.spec.src] then
-		setup(on_require[plug_data.spec.src])
+	if needed_for[spec.src] then
+		setup(needed_for[spec.src])
 	end
-	build[plug_data.spec.src] = data.build
+	build[spec.src] = data.build
 	checkf(data.init, plug_data)
-	packadd(plug_data.spec.name)
+	packadd(spec.name)
 	if data.opts then
 		---@diagnostic disable-next-line: param-type-mismatch
-		require(data.module or plug_data.spec.name).setup(data.opts)
+		require(data.module or spec.name).setup(data.opts)
 	else
 		checkf(data.config, plug_data)
 	end
-	loaded[plug_data.spec.src] = true
+	loaded_plugins[spec.src] = true
 end
 
 ---@param event vim.api.keyset.events|vim.api.keyset.events[]
@@ -165,11 +166,11 @@ function M.add(spec, data)
 		s = spec
 	end
 	s.data = data
-	if data and data.on_require then
-		for _, src in ipairs(data.on_require) do
+	if data and data.needed_for then
+		for _, src in ipairs(data.needed_for) do
 			local d = s.data
 			s.data = nil
-			on_require[src] = { spec = s, data = d }
+			needed_for[src] = { spec = s, data = d }
 		end
 	end
 	table.insert(M.plugins, s)
