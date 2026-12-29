@@ -1,9 +1,10 @@
 local api = vim.api
-local augroup = api.nvim_create_augroup('packload', { clear = true })
+local augroup = api.nvim_create_augroup('vippack', { clear = true })
 local build = {}
 local M = {}
 
 M.plugins = {}
+M.lazy = {} -- Lazyload utilities
 
 ---@alias packload.PlugData { spec: vim.pack.Spec, path: string }
 
@@ -13,7 +14,8 @@ M.plugins = {}
 ---@field opts? table
 ---@field config? fun(plug_data: packload.PlugData)
 ---@field init? fun(plug_data: packload.PlugData)
----@field on_event? { event: vim.api.keyset.events, pattern?: any }
+---@field on_event? { event: vim.api.keyset.events|vim.api.keyset.events[], pattern?: string|string[] }
+---@field dependencies? string|string[]
 ---@field enable? boolean
 
 ---@param f? function
@@ -24,6 +26,9 @@ local function checkf(f, ...)
 	end
 end
 
+---@type fun(name: string)
+local packadd = vim.cmd.packadd
+
 ---@param plug_data packload.PlugData
 local function setup(plug_data)
 	local data = plug_data.spec.data or {} ---@type packload.Spec
@@ -32,13 +37,82 @@ local function setup(plug_data)
 	end
 	build[plug_data.spec.src] = data.build
 	checkf(data.init, plug_data)
-	vim.cmd.packadd(plug_data.spec.name)
+	packadd(plug_data.spec.name)
 	if data.opts then
 		---@diagnostic disable-next-line: param-type-mismatch
 		require(data.module or plug_data.spec.name).setup(data.opts)
 	else
 		checkf(data.config, plug_data)
 	end
+end
+
+---@param event vim.api.keyset.events|vim.api.keyset.events[]
+---@param pattern? string|string[]
+---@param callback string|fun(args: vim.api.keyset.create_autocmd.callback_args): boolean?
+function M.lazy.on_event(event, pattern, callback)
+	api.nvim_create_autocmd(event, {
+		group = augroup,
+		once = true,
+		pattern = pattern or '*',
+		callback = callback,
+	})
+end
+
+---@param mode string|string[]
+---@param keys string
+---@param callback function
+---@param opts? vim.keymap.set.Opts
+---@param feedkeys? boolean
+local function on_keys(mode, keys, callback, opts, feedkeys)
+	feedkeys = feedkeys == nil and true or false
+	vim.keymap.set(mode, keys, function()
+		vim.keymap.del(mode, keys)
+		callback()
+		if feedkeys then
+			api.nvim_feedkeys(vim.keycode(keys), 'm', false)
+		end
+	end, opts)
+end
+
+---@alias vpack.on_keys.Opts { mode: string|string[], keys: string, opts?: vim.keymap.set.Opts, feedkeys?: boolean }
+
+---@param list vpack.on_keys.Opts|vpack.on_keys.Opts[]
+---@param callback function
+function M.lazy.on_keys(list, callback)
+	if not list[1] then
+		on_keys(list.mode, list.keys, callback, list.opts, list.feedkeys)
+	else
+		local called = false
+		for _, keys in ipairs(list) do
+			on_keys(keys.mode, keys.keys, function()
+				if not called then
+					callback()
+					called = true
+				end
+			end, keys.opts, keys.feedkeys)
+		end
+	end
+end
+
+---@param name string
+---@param callback function
+---@param opts? vim.api.keyset.user_command
+---@param exec? boolean
+function M.lazy.on_cmd(name, callback, opts, exec)
+	api.nvim_create_user_command(name, function(args)
+		api.nvim_del_user_command(name)
+		callback()
+		if exec then
+			api.nvim_cmd({
+				cmd = name,
+				args = args.fargs,
+				bang = args.bang,
+				nargs = args.nargs,
+				range = args.range ~= 0 and { args.line1, args.line2 } or nil,
+				count = args.count ~= -1 and args.count or nil,
+			})
+		end
+	end, opts)
 end
 
 ---@param force? boolean
@@ -63,14 +137,9 @@ end
 function M.load(plug_data)
 	local data = plug_data.spec.data ---@type packload.Spec
 	if data and data.on_event then
-		api.nvim_create_autocmd(data.on_event.event, {
-			group = augroup,
-			pattern = data.on_event.pattern,
-			once = true,
-			callback = function()
-				setup(plug_data)
-			end,
-		})
+		M.lazy.on_event(data.on_event.event, data.on_event.pattern, function()
+			setup(plug_data)
+		end)
 	else
 		setup(plug_data)
 	end
@@ -96,7 +165,7 @@ function M.setup()
 			local data = ev.data
 			if data.kind == 'install' or data.kind == 'update' then
 				if not data.active then
-					vim.cmd.packadd(data.spec.name)
+					packadd(data.spec.name)
 				end
 				checkf(build[data.spec.src], data)
 			end
@@ -110,7 +179,7 @@ function M.setup()
 		end),
 	})
 
-	_G.vpack = require('modules.vpack')
+	_G.VPack = M
 
 	for name, _ in vim.fs.dir(vim.fn.stdpath('config') .. '/lua/plugins') do
 		local module = name:sub(1, name:find('.', 1, true) - 1)

@@ -20,7 +20,7 @@ vim.opt.statusline = [[%!v:lua.require('modules.statusline')()]]
 
 require('vim._core.ui2').enable({ enable = true })
 require('config.options')
-require('plugins')
+require('modules.vpack').setup()
 require('modules.input')
 require('config.keymaps')
 require('config.autocmds')
