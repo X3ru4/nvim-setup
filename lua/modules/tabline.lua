@@ -96,7 +96,10 @@ end
 ---Main formatting for sections
 ---@return Section.Opts[]
 local function get_section(data, current)
-	local icon, icon_hl = MiniIcons.get('file', data.tail)
+	local icon, icon_hl = '', '@text'
+	if MiniIcons then
+		icon, icon_hl = MiniIcons.get('file', data.tail)
+	end
 	return {
 		{ data.buf == current and '▎' or ' ', 'Added', hlscope = true },
 		{ icon .. ' ', icon_hl, hlscope = true },
