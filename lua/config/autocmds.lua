@@ -48,12 +48,3 @@ autocmd('CmdlineLeave', {
 	group = augroup,
 	command = 'set cmdheight=0',
 })
-
-autocmd('BufEnter', {
-	group = augroup,
-	once = true,
-	callback = function()
-		vim.opt.showtabline = 2
-		vim.opt.tabline = [[%!v:lua.require('modules.tabline')()]]
-	end,
-})

@@ -18,6 +18,8 @@ vim.g.termfeatures = { osc52 = false }
 vim.g.mapleader = ' '
 vim.g.maplocalleader = '\\'
 vim.opt.statusline = [[%!v:lua.require('modules.statusline')()]]
+vim.opt.showtabline = 2
+vim.opt.tabline = [[%!v:lua.require('modules.tabline')()]]
 
 require('vim._core.ui2').enable({ enable = true })
 require('config.options')
