@@ -51,7 +51,6 @@ local function setup(plug_data)
 		end
 		needed_for[spec.src] = nil
 	end
-	build[spec.src] = data.build
 	checkf(data.init, plug_data)
 	packadd(spec.name)
 	if data.opts then
@@ -172,12 +171,15 @@ function M.add(spec, data)
 		s = spec
 	end
 	s.data = data
-	if data and data.needed_for then
-		for _, src in ipairs(data.needed_for) do
-			needed_for[src] = needed_for[src] or {}
-			s.name = s.name or s.src:gsub('%.git', ''):match('[^/]+$')
-			table.insert(needed_for[src], { spec = s })
+	if data then
+		if data.needed_for then
+			for _, src in ipairs(data.needed_for) do
+				needed_for[src] = needed_for[src] or {}
+				s.name = s.name or s.src:gsub('%.git', ''):match('[^/]+$')
+				table.insert(needed_for[src], { spec = s })
+			end
 		end
+		build[s.src] = data.build
 	end
 	table.insert(M.plugins, s)
 end
