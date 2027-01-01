@@ -192,9 +192,12 @@ local packadd = vim.cmd.packadd
 local function setup(plug_data)
 	local spec = plug_data.spec ---@type vim.pack.Spec
 	local data = spec.data or {} ---@type vpack.Spec
+
 	if M.is_loaded(spec.src) or data.enable == false then
 		return
 	end
+
+	-- Dependencies
 	if needed_for[spec.src] then
 		for _, src in ipairs(needed_for[spec.src]) do
 			local d = M.get_data(src)
@@ -204,17 +207,28 @@ local function setup(plug_data)
 		end
 		needed_for[spec.src] = nil
 	end
+
+	-- Init
 	checkf(data.init, plug_data)
+
+	-- Load
 	packadd(spec.name)
+
+	-- Build
 	if buildable[spec.src] then
 		checkf(data.build, plug_data)
+		buildable[spec.src] = false
 	end
+
+	-- Config
 	if data.opts then
 		---@diagnostic disable-next-line: param-type-mismatch
 		require(data.module or spec.name).setup(data.opts)
 	else
 		checkf(data.config, plug_data)
 	end
+
+	-- Update data
 	loaded_plugins[spec.src] = true
 	loaded_plugins[spec.name] = true
 end
@@ -224,9 +238,11 @@ end
 ---@return boolean? :Returns true if successful and false otherwise.
 local function setup_lazy(plug_data)
 	local data = plug_data.spec.data ---@type vpack.Spec
+
 	local function config()
 		setup(plug_data)
 	end
+
 	if data.on_event or data.on_keys or data.on_cmds then
 		if data.on_event then
 			M.lazy.on_event(data.on_event.event, data.on_event.pattern, config)
@@ -257,21 +273,25 @@ end
 ---@param spec string|vim.pack.Spec
 ---@param data? vpack.Spec
 function M.add(spec, data)
-	local s = {}
+	local s = {} -- base
+
+	-- Normalize
 	if type(spec) == 'string' then
 		s.src = spec
 	else
 		s = spec
 	end
+
 	s.data = data
-	if data then
-		if data.needed_for then
-			for _, src in ipairs(data.needed_for) do
-				needed_for[src] = needed_for[src] or {}
-				table.insert(needed_for[src], s.src)
-			end
+
+	-- Setup dependencies
+	if data and data.needed_for then
+		for _, src in ipairs(data.needed_for) do
+			needed_for[src] = needed_for[src] or {}
+			table.insert(needed_for[src], s.src)
 		end
 	end
+
 	table.insert(M.plugins_spec, s)
 end
 
