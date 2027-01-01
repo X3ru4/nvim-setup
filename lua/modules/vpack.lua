@@ -134,7 +134,7 @@ end
 ---@param callback function
 function M.lazy.on_cmds(cmds, callback)
 	if not cmds[1] then
-		on_cmd(cmds.cmd, callback(), cmds.opts, cmds.exec)
+		on_cmd(cmds.cmd, callback, cmds.opts, cmds.exec)
 	else
 		local called = false
 		for _, cmd in ipairs(cmds) do
@@ -263,6 +263,8 @@ end
 function M.load(plug_data)
 	if not plug_data.spec.data then
 		packadd(plug_data.spec.name)
+		loaded_plugins[plug_data.spec.src] = true
+		loaded_plugins[plug_data.spec.name] = true
 		return
 	end
 	if not setup_lazy(plug_data) then
@@ -303,7 +305,7 @@ function M.setup()
 			if ev.data.kind == 'install' or ev.data.kind == 'update' then
 				buildable[spec.src] = true
 				if spec.data and spec.data.build and M.is_loaded(spec.src) then
-					spec.data.build()
+					spec.data.build(ev.data)
 				end
 			end
 		end,
