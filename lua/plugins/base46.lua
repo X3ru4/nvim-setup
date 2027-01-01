@@ -65,7 +65,7 @@ vpack.add('https://github.com/AvengeMedia/base46', {
 				whichkey = false,
 			},
 		})
-		base46.load('gruvbox_light')
+		base46.load('everforest_light')
 
 		local hl = require('modules.highlight')
 		local function is_base46()
@@ -153,7 +153,7 @@ vpack.add('https://github.com/AvengeMedia/base46', {
 				winopts = { title = ' 󱥚 Base46-Themes ' },
 				actions = {
 					['enter'] = function(selected)
-						base46.load(selected[1])
+						base47.load(selected[1])
 						vim.api.nvim_exec_autocmds('ColorScheme')
 					end,
 				},
