@@ -1,4 +1,6 @@
 ---@alias vpack.PlugData { spec: vim.pack.Spec, path: string }
+---@alias vpack.on_keys.Opts { mode: string|string[], keys: string, opts?: vim.keymap.set.Opts, feedkeys?: boolean }
+---@alias vpack.on_cmds.Opts { cmd: string, opts?: vim.api.keyset.user_command, exec?: boolean }
 
 ---@class vpack.Spec
 ---@field enable? boolean
@@ -8,20 +10,27 @@
 ---@field module? string Specify the name of the module to be loaded. require(`module`).setup(`opts`)
 ---@field opts? table  A shorter way to use require(`module`).setup(`opts`)
 ---@field on_event? { event: vim.api.keyset.events|vim.api.keyset.events[], pattern?: string|string[] }
+---@field on_keys? vpack.on_keys.Opts|vpack.on_keys.Opts[]
+---@field on_cmds? vpack.on_cmds.Opts|vpack.on_cmds.Opts[]
 ---@field needed_for? string[] Declare the plugins that need to be loaded with this plugin.
 
 local api = vim.api
 local augroup = api.nvim_create_augroup('vippack', { clear = true })
----@type [string, fun(plug_data: vpack.PlugData)?]
-local build = {}
----@type [string, vpack.PlugData?]
+---@type [string, string[]]
 local needed_for = {}
 ---@type [string, boolean?]
 local loaded_plugins = {}
+---@type [string, boolean?]
+local buildable = {}
 local M = {}
 
-M.plugins = {}
-M.lazy = {} -- Lazyload utilities
+---@type vim.pack.Spec[]
+M.plugins_spec = {}
+---@type vpack.PlugData[]
+M.plugins_data = {}
+---@type [string, integer]
+local plugins_data_idx = {}
+M.lazy = {} -- lazy-load utilities
 
 ---@param f? function|any
 ---@param ... any
@@ -31,35 +40,26 @@ local function checkf(f, ...)
 	end
 end
 
-function M.is_loaded(src)
-	return loaded_plugins[src] ~= nil and loaded_plugins[src] or false
+local function vp_msg(chunks)
+	api.nvim_echo(
+		vim.list_extend({
+			{ '[vpack]', 'Title' },
+			{ ': ' },
+		}, chunks),
+		true
+	)
 end
 
----@type fun(name: string)
-local packadd = vim.cmd.packadd
+---@param name string or src
+---@return boolean
+function M.is_loaded(name)
+	return loaded_plugins[name] ~= nil and loaded_plugins[name] or false
+end
 
----@param plug_data vpack.PlugData
-local function setup(plug_data)
-	local data = plug_data.spec.data or {} ---@type vpack.Spec
-	local spec = plug_data.spec
-	if data.enable == false or M.is_loaded(spec.src) then
-		return
-	end
-	if needed_for[spec.src] then
-		for _, p in ipairs(needed_for[spec.src]) do
-			setup(p)
-		end
-		needed_for[spec.src] = nil
-	end
-	checkf(data.init, plug_data)
-	packadd(spec.name)
-	if data.opts then
-		---@diagnostic disable-next-line: param-type-mismatch
-		require(data.module or spec.name).setup(data.opts)
-	else
-		checkf(data.config, plug_data)
-	end
-	loaded_plugins[spec.src] = true
+---@param name string or src
+---@return vpack.PlugData?
+function M.get_data(name)
+	return M.plugins_data[plugins_data_idx[name]]
 end
 
 ---@param event vim.api.keyset.events|vim.api.keyset.events[]
@@ -90,8 +90,6 @@ local function on_keys(mode, keys, callback, opts, feedkeys)
 	end, opts)
 end
 
----@alias vpack.on_keys.Opts { mode: string|string[], keys: string, opts?: vim.keymap.set.Opts, feedkeys?: boolean }
-
 ---@param list vpack.on_keys.Opts|vpack.on_keys.Opts[]
 ---@param callback function
 function M.lazy.on_keys(list, callback)
@@ -110,17 +108,18 @@ function M.lazy.on_keys(list, callback)
 	end
 end
 
----@param name string
+---@param cmd string
 ---@param callback function
 ---@param opts? vim.api.keyset.user_command
 ---@param exec? boolean
-function M.lazy.on_cmd(name, callback, opts, exec)
-	api.nvim_create_user_command(name, function(args)
-		api.nvim_del_user_command(name)
+local function on_cmd(cmd, callback, opts, exec)
+	exec = exec == nil and true or exec
+	api.nvim_create_user_command(cmd, function(args)
+		api.nvim_del_user_command(cmd)
 		callback()
 		if exec then
 			api.nvim_cmd({
-				cmd = name,
+				cmd = cmd,
 				args = args.fargs,
 				bang = args.bang,
 				nargs = args.nargs,
@@ -128,7 +127,25 @@ function M.lazy.on_cmd(name, callback, opts, exec)
 				count = args.count ~= -1 and args.count or nil,
 			})
 		end
-	end, opts)
+	end, opts or {})
+end
+
+---@param cmds vpack.on_cmds.Opts|vpack.on_cmds.Opts[]
+---@param callback function
+function M.lazy.on_cmds(cmds, callback)
+	if not cmds[1] then
+		on_cmd(cmds.cmd, callback(), cmds.opts, cmds.exec)
+	else
+		local called = false
+		for _, cmd in ipairs(cmds) do
+			on_cmd(cmd.cmd, function()
+				if not called then
+					callback()
+					called = true
+				end
+			end, cmd.opts, cmd.exec)
+		end
+	end
 end
 
 ---@param force? boolean
@@ -142,21 +159,97 @@ function M.clean(force)
 	if next(unused) then
 		vim.pack.del(unused, { force = force })
 	end
-	api.nvim_echo({
-		{ '[vpack]', 'Title' },
-		{ ': ' },
-		{ 'Cleaned', 'Added' },
-	}, false)
+	vp_msg({ { 'Cleaned!', 'Added' } })
+end
+
+---@param name string or src
+function M.build(name)
+	local plug_data = M.get_data(name)
+	if not plug_data then
+		vp_msg({ { 'Unknown plugin: ' .. name, 'ErrorMsg' } })
+		return
+	end
+	if plug_data.spec.data and plug_data.spec.data.build then
+		plug_data.spec.data.build()
+		vp_msg({
+			{ name, 'Type' },
+			{ ': ' },
+			{ 'Build successful!', 'Added' },
+		})
+	else
+		vp_msg({
+			{ name, 'Type' },
+			{ ': ' },
+			{ 'Unknown build', 'WarningMsg' },
+		})
+	end
+end
+
+---@type fun(name: string)
+local packadd = vim.cmd.packadd
+
+---@param plug_data vpack.PlugData
+local function setup(plug_data)
+	local spec = plug_data.spec ---@type vim.pack.Spec
+	local data = spec.data or {} ---@type vpack.Spec
+	if M.is_loaded(spec.src) or data.enable == false then
+		return
+	end
+	if needed_for[spec.src] then
+		for _, src in ipairs(needed_for[spec.src]) do
+			local d = M.get_data(src)
+			if d then
+				setup(d)
+			end
+		end
+		needed_for[spec.src] = nil
+	end
+	checkf(data.init, plug_data)
+	packadd(spec.name)
+	if buildable[spec.src] then
+		checkf(data.build, plug_data)
+	end
+	if data.opts then
+		---@diagnostic disable-next-line: param-type-mismatch
+		require(data.module or spec.name).setup(data.opts)
+	else
+		checkf(data.config, plug_data)
+	end
+	loaded_plugins[spec.src] = true
+	loaded_plugins[spec.name] = true
+end
+
+---Setup lazy-load
+---@param plug_data vpack.PlugData
+---@return boolean? :Returns true if successful and false otherwise.
+local function setup_lazy(plug_data)
+	local data = plug_data.spec.data ---@type vpack.Spec
+	local function config()
+		setup(plug_data)
+	end
+	if data.on_event or data.on_keys or data.on_cmds then
+		if data.on_event then
+			M.lazy.on_event(data.on_event.event, data.on_event.pattern, config)
+		end
+		if data.on_keys then
+			M.lazy.on_keys(data.on_keys, config)
+		end
+		if data.on_cmds then
+			M.lazy.on_cmds(data.on_cmds, config)
+		end
+		return true
+	else
+		return false
+	end
 end
 
 ---@param plug_data vpack.PlugData
 function M.load(plug_data)
-	local data = plug_data.spec.data ---@type vpack.Spec
-	if data and data.on_event then
-		M.lazy.on_event(data.on_event.event, data.on_event.pattern, function()
-			setup(plug_data)
-		end)
-	else
+	if not plug_data.spec.data then
+		packadd(plug_data.spec.name)
+		return
+	end
+	if not setup_lazy(plug_data) then
 		setup(plug_data)
 	end
 end
@@ -175,25 +268,23 @@ function M.add(spec, data)
 		if data.needed_for then
 			for _, src in ipairs(data.needed_for) do
 				needed_for[src] = needed_for[src] or {}
-				s.name = s.name or s.src:gsub('%.git', ''):match('[^/]+$')
-				table.insert(needed_for[src], { spec = s })
+				table.insert(needed_for[src], s.src)
 			end
 		end
-		build[s.src] = data.build
 	end
-	table.insert(M.plugins, s)
+	table.insert(M.plugins_spec, s)
 end
 
 function M.setup()
 	api.nvim_create_autocmd('PackChanged', {
 		group = augroup,
 		callback = function(ev)
-			local data = ev.data
-			if data.kind == 'install' or data.kind == 'update' then
-				if not data.active then
-					packadd(data.spec.name)
+			local spec = ev.data.spec
+			if ev.data.kind == 'install' or ev.data.kind == 'update' then
+				buildable[spec.src] = true
+				if spec.data and spec.data.build and M.is_loaded(spec.src) then
+					spec.data.build()
 				end
-				checkf(build[data.spec.src], data)
 			end
 		end,
 	})
@@ -205,17 +296,27 @@ function M.setup()
 		end),
 	})
 
-	_G.VPack = M
+	_G.vpack = M
 
 	for name, _ in vim.fs.dir(vim.fn.stdpath('config') .. '/lua/plugins') do
-		local module = name:sub(1, name:find('.', 1, true) - 1)
+		local module = name:sub(1, name:find('.lua', 1, true) - 1)
 		require('plugins.' .. module)
 	end
 
-	vim.pack.add(M.plugins, {
-		load = M.load,
+	local idx = 1
+	vim.pack.add(M.plugins_spec, {
+		load = function(plug_data)
+			M.plugins_data[idx] = plug_data
+			plugins_data_idx[plug_data.spec.src] = idx
+			plugins_data_idx[plug_data.spec.name] = idx
+			idx = idx + 1
+		end,
 		confirm = true,
 	})
+
+	for _, plug_data in pairs(M.plugins_data) do
+		M.load(plug_data --[[@as vpack.PlugData]])
+	end
 end
 
 return M
