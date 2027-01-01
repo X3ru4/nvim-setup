@@ -170,7 +170,7 @@ function M.build(name)
 		return
 	end
 	if plug_data.spec.data and plug_data.spec.data.build then
-		plug_data.spec.data.build()
+		plug_data.spec.data.build(plug_data)
 		vp_msg({
 			{ name, 'Type' },
 			{ ': ' },
@@ -261,13 +261,7 @@ end
 
 ---@param plug_data vpack.PlugData
 function M.load(plug_data)
-	if not plug_data.spec.data then
-		packadd(plug_data.spec.name)
-		loaded_plugins[plug_data.spec.src] = true
-		loaded_plugins[plug_data.spec.name] = true
-		return
-	end
-	if not setup_lazy(plug_data) then
+	if not plug_data.spec.data or not setup_lazy(plug_data) then
 		setup(plug_data)
 	end
 end
@@ -336,7 +330,7 @@ function M.setup()
 		confirm = true,
 	})
 
-	for _, plug_data in pairs(M.plugins_data) do
+	for _, plug_data in ipairs(M.plugins_data) do
 		M.load(plug_data --[[@as vpack.PlugData]])
 	end
 end
