@@ -4,7 +4,6 @@
 
 ---@class vpack.Spec
 ---@field enable? boolean
----@field build? fun(plug_data: vpack.PlugData)
 ---@field init? fun(plug_data: vpack.PlugData)
 ---@field config? fun(plug_data: vpack.PlugData)
 ---@field module? string Specify the name of the module to be loaded. require(`module`).setup(`opts`)
@@ -20,8 +19,6 @@ local augroup = api.nvim_create_augroup('vippack', { clear = true })
 local needed_for = {}
 ---@type [string, boolean?]
 local loaded_plugins = {}
----@type [string, boolean?]
-local buildable = {}
 local M = {}
 
 ---@type vim.pack.Spec[]
@@ -162,29 +159,6 @@ function M.clean(force)
 	vp_msg({ { 'Cleaned!', 'Added' } })
 end
 
----@param name string or src
-function M.build(name)
-	local plug_data = M.get_data(name)
-	if not plug_data then
-		vp_msg({ { 'Unknown plugin: ' .. name, 'ErrorMsg' } })
-		return
-	end
-	if plug_data.spec.data and plug_data.spec.data.build then
-		plug_data.spec.data.build(plug_data)
-		vp_msg({
-			{ name, 'Type' },
-			{ ': ' },
-			{ 'Build successful!', 'Added' },
-		})
-	else
-		vp_msg({
-			{ name, 'Type' },
-			{ ': ' },
-			{ 'Unknown build', 'WarningMsg' },
-		})
-	end
-end
-
 ---@type fun(name: string)
 local packadd = vim.cmd.packadd
 
@@ -214,12 +188,6 @@ local function setup(plug_data)
 	-- Load
 	packadd(spec.name)
 
-	-- Build
-	if buildable[spec.src] then
-		checkf(data.build, plug_data)
-		buildable[spec.src] = false
-	end
-
 	-- Config
 	if data.opts then
 		---@diagnostic disable-next-line: param-type-mismatch
@@ -238,6 +206,9 @@ end
 ---@return boolean? :Returns true if successful and false otherwise.
 local function setup_lazy(plug_data)
 	local data = plug_data.spec.data ---@type vpack.Spec
+	if data.enable == false then
+		return false
+	end
 
 	local function config()
 		setup(plug_data)
@@ -292,18 +263,6 @@ function M.add(spec, data)
 end
 
 function M.setup()
-	api.nvim_create_autocmd('PackChanged', {
-		group = augroup,
-		callback = function(ev)
-			local spec = ev.data.spec
-			if ev.data.kind == 'install' or ev.data.kind == 'update' then
-				buildable[spec.src] = true
-				if spec.data and spec.data.build and M.is_loaded(spec.src) then
-					spec.data.build(ev.data)
-				end
-			end
-		end,
-	})
 	api.nvim_create_autocmd('UIEnter', {
 		group = augroup,
 		once = true,
