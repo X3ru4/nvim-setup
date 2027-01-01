@@ -27,10 +27,8 @@ vpack.add('https://github.com/timrydefalk/blink-cmp-emoji', { on_event = blink_c
 vpack.add('https://github.com/rafamadriz/friendly-snippets', { on_event = blink_cmp_event })
 vpack.add('https://github.com/saghen/blink.cmp', {
 	on_event = blink_cmp_event,
-	build = function()
-		require('blink.cmp').build():pwait()
-	end,
 	config = function()
+		require('blink.cmp').build():pwait()
 		require('blink.cmp').setup({
 			keymap = {
 				preset = 'enter',
@@ -134,10 +132,8 @@ vpack.add({
 		event = 'User',
 		pattern = 'VeryLazy',
 	},
-	build = function()
-		require('blink.pairs').build():pwait(60000)
-	end,
 	config = function()
+		require('blink.pairs').build():pwait(60000)
 		require('blink.pairs').setup({
 			mappings = {
 				enabled = true,
