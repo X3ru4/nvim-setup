@@ -1,4 +1,4 @@
-VPack.add('https://github.com/Wansmer/sibling-swap.nvim', {
+vpack.add('https://github.com/Wansmer/sibling-swap.nvim', {
 	on_event = { event = 'BufReadPost' },
 	module = 'sibling-swap',
 	opts = {

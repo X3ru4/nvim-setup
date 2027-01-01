@@ -1,4 +1,4 @@
-VPack.add('https://github.com/MeanderingProgrammer/render-markdown.nvim', {
+vpack.add('https://github.com/MeanderingProgrammer/render-markdown.nvim', {
 	on_event = {
 		event = 'FileType',
 		pattern = 'markdown',

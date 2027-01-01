@@ -1,4 +1,4 @@
-VPack.add('https://github.com/romus204/tree-sitter-manager.nvim', {
+vpack.add('https://github.com/romus204/tree-sitter-manager.nvim', {
 	on_event = {
 		event = 'User',
 		pattern = 'VeryLazy',

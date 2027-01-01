@@ -1,1 +1,1 @@
-VPack.add('https://github.com/neovim/nvim-lspconfig')
+vpack.add('https://github.com/neovim/nvim-lspconfig')

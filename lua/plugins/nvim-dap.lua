@@ -1,4 +1,4 @@
-VPack.add('https://github.com/mfussenegger/nvim-dap', {
+vpack.add('https://github.com/mfussenegger/nvim-dap', {
 	enable = false,
 	on_event = {
 		event = 'User',

@@ -1,4 +1,4 @@
-VPack.add('https://github.com/X3ru4/terminil.nvim', {
+vpack.add('https://github.com/X3ru4/terminil.nvim', {
 	on_event = {
 		event = 'User',
 		pattern = 'VeryLazy',

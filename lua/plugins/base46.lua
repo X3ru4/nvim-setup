@@ -1,4 +1,4 @@
-VPack.add('https://github.com/AvengeMedia/base46', {
+vpack.add('https://github.com/AvengeMedia/base46', {
 	config = function(plug_data)
 		local base46 = require('base46')
 		base46.setup({

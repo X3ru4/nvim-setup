@@ -1,4 +1,4 @@
-VPack.add('https://codeberg.org/mfussenegger/nvim-lint.git', {
+vpack.add('https://codeberg.org/mfussenegger/nvim-lint.git', {
 	on_event = { event = 'BufReadPost' },
 	config = function()
 		local lint = require('lint')

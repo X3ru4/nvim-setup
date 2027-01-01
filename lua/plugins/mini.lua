@@ -1,4 +1,4 @@
-VPack.add('https://github.com/nvim-mini/mini.nvim', {
+vpack.add('https://github.com/nvim-mini/mini.nvim', {
 	config = function()
 		--- Module MiniIcons
 		require('mini.icons').setup({
@@ -7,7 +7,7 @@ VPack.add('https://github.com/nvim-mini/mini.nvim', {
 			},
 		})
 
-		VPack.lazy.on_event('User', 'VeryLazy', function()
+		vpack.lazy.on_event('User', 'VeryLazy', function()
 			--- Module MiniAi
 			require('mini.ai').setup({
 				n_lines = 50,
@@ -135,7 +135,7 @@ VPack.add('https://github.com/nvim-mini/mini.nvim', {
 		end)
 
 		---Module MiniAlign
-		VPack.lazy.on_keys({
+		vpack.lazy.on_keys({
 			{ mode = { 'n', 'x' }, keys = 'ga', opts = { desc = 'Align' } },
 			{ mode = { 'n', 'x' }, keys = 'gA', opts = { desc = 'Align with preview' } },
 		}, function()
@@ -173,7 +173,7 @@ VPack.add('https://github.com/nvim-mini/mini.nvim', {
 		end)
 
 		--- Module MiniDiff
-		VPack.lazy.on_event('BufReadPost', '*', function()
+		vpack.lazy.on_event('BufReadPost', '*', function()
 			vim.keymap.set('n', '<leader>go', function()
 				MiniDiff.toggle_overlay(0)
 			end, { desc = 'Toggle diff overlay' })
@@ -209,7 +209,7 @@ VPack.add('https://github.com/nvim-mini/mini.nvim', {
 		end)
 
 		--- Module MiniMove
-		VPack.lazy.on_keys({
+		vpack.lazy.on_keys({
 			{ mode = { 'n', 'x' }, keys = '<A-h>' },
 			{ mode = { 'n', 'x' }, keys = '<A-l>' },
 			{ mode = { 'n', 'x' }, keys = '<A-j>' },
@@ -217,7 +217,7 @@ VPack.add('https://github.com/nvim-mini/mini.nvim', {
 		}, require('mini.move').setup)
 
 		--- Module MiniSurround
-		VPack.lazy.on_keys({
+		vpack.lazy.on_keys({
 			{ mode = { 'n', 'x' }, keys = '<leader>sa' },
 			{ mode = { 'n', 'x' }, keys = '<leader>sd' },
 			{ mode = { 'n', 'x' }, keys = '<leader>sf' },
