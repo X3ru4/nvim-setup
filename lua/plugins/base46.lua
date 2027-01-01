@@ -153,7 +153,7 @@ vpack.add('https://github.com/AvengeMedia/base46', {
 				winopts = { title = ' 󱥚 Base46-Themes ' },
 				actions = {
 					['enter'] = function(selected)
-						base47.load(selected[1])
+						base46.load(selected[1])
 						vim.api.nvim_exec_autocmds('ColorScheme')
 					end,
 				},
