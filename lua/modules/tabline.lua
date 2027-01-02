@@ -196,7 +196,7 @@ local function Buffers(tabswidth)
 	while i <= #buffers do
 		local section = complete_section(sections[i], data[i].buf == current)
 		len = len + widths[i]
-		if len >= max_width and i ~= Buf.cur_idx then
+		if len >= max_width and i > Buf.cur_idx then
 			section = complete_section(sections[i], false, widths[i] - (len - max_width))
 			result[#result + 1] = section
 			break
