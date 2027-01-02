@@ -14,6 +14,7 @@ local Buf = {
 	cache = {},
 }
 
+---@return string, integer
 local function Tabs()
 	if not Tab.update then
 		return Tab.result, Tab.width
@@ -36,12 +37,23 @@ local function Tabs()
 	return Tab.result, Tab.width
 end
 
+---@return integer[]
 local function listed_buffers()
 	return vim.tbl_filter(function(buf)
 		return api.nvim_get_option_value('buflisted', { buf = buf })
 	end, api.nvim_list_bufs())
 end
 
+---@param buffers integer[]
+---@param current integer Current buffer
+---@return {
+---  buf: integer,
+---  name: string,
+---  modified: boolean,
+---  tail: string,
+---  head: string,
+---  unique: string,
+---}[], integer
 local function get_bufdata(buffers, current)
 	local data = {}
 	local groups = {}
@@ -110,6 +122,8 @@ local function get_section(data, current)
 	}
 end
 
+---@param section Section.Opts[]
+---@param len integer
 local function sub_section(section, len)
 	local sum = 0
 	for idx, sect in ipairs(section) do
@@ -126,6 +140,8 @@ local function sub_section(section, len)
 	end
 end
 
+---@param section Section.Opts[]
+---@return integer
 local function get_section_width(section)
 	local t = {}
 	for i, s in ipairs(section) do
@@ -135,6 +151,7 @@ local function get_section_width(section)
 end
 
 ---@param section Section.Opts[]
+---@return string
 local function combine_section(section, primary_hl)
 	local t = { '%#' .. primary_hl .. '#' }
 	for _, sect in ipairs(section) do
@@ -150,6 +167,10 @@ local function combine_section(section, primary_hl)
 	return table.concat(t)
 end
 
+---@param section Section.Opts[]
+---@param current boolean
+---@param len? integer
+---@return string
 local function complete_section(section, current, len)
 	local primary_hl = current and 'TabLineBufferSel' or 'TabLineBuffer'
 	if len and len > 0 then
@@ -158,6 +179,8 @@ local function complete_section(section, current, len)
 	return combine_section(section, primary_hl)
 end
 
+---@param tabswidth integer
+---@return string
 local function Buffers(tabswidth)
 	if not Buf.update then
 		return Buf.result
@@ -244,7 +267,7 @@ api.nvim_create_autocmd('OptionSet', {
 	pattern = 'modified',
 	callback = function()
 		Buf.update = true
-		vim.cmd.redrawtabline()
+		api.nvim__redraw({ tabline = true })
 	end,
 })
 api.nvim_create_autocmd('VimResized', {
