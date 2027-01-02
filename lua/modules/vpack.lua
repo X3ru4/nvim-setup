@@ -153,7 +153,7 @@ function M.clean(force)
 			table.insert(unused, plug.spec.name)
 		end
 	end
-	if next(unused) then
+	if #unused > 0 then
 		vim.pack.del(unused, { force = force })
 	end
 	vp_msg({ { 'Cleaned!', 'Added' } })
@@ -273,9 +273,12 @@ function M.setup()
 
 	_G.vpack = M
 
-	for name, _ in vim.fs.dir(vim.fn.stdpath('config') .. '/lua/plugins') do
-		local module = name:sub(1, name:find('.lua', 1, true) - 1)
-		require('plugins.' .. module)
+	local path = vim.fn.stdpath('config') .. '/lua/plugins/'
+	for name, kind in vim.fs.dir(path) do
+		if kind ~= 'file' then
+			return
+		end
+		dofile(vim.fs.normalize(path .. name))
 	end
 
 	local idx = 1
