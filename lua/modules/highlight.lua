@@ -114,7 +114,7 @@ function M.add_hook(callback, call)
 end
 
 function M.run_hooks()
-	if next(M.data.__callbacks) then
+	if #M.data.__callbacks > 0 then
 		for _, callback in ipairs(M.data.__callbacks) do
 			callback()
 		end

@@ -143,9 +143,9 @@ vpack.add('https://github.com/AvengeMedia/base46', {
 			if not ok then
 				return
 			end
-			if not next(themes) then
+			if #themes == 0 then
 				for name, _ in vim.fs.dir(plug_data.path .. '/lua/base46/themes') do
-					table.insert(themes, name:sub(1, name:find('.', 1, true) - 1))
+					table.insert(themes, name:match('(.+)%.lua$'))
 				end
 			end
 			fzf.fzf_exec(themes, {

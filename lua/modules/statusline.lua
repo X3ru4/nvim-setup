@@ -50,7 +50,7 @@ local function ViMode()
 end
 
 local function LspActive()
-	if next(vim.lsp.get_clients({ bufnr = 0 })) then
+	if #vim.lsp.get_clients({ bufnr = 0 }) > 0 then
 		return '%$Added$[LSP] '
 	end
 	return ''

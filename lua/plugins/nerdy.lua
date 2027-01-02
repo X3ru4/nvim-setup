@@ -9,7 +9,7 @@ vpack.add('https://github.com/2kabhishek/nerdy.nvim', {
 		local items = {}
 
 		vim.keymap.set('n', '<leader>fi', function()
-			if next(items) == nil then
+			if #items == 0 then
 				local icons = require('nerdy.icons')
 				for i = 1, #icons do
 					local data = icons[i]
