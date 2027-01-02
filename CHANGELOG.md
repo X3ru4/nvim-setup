@@ -1,5 +1,36 @@
 # Changelog
 
+## [2.0.0](https://github.com/X3ru4/nvim-setup/compare/v1.25.0...v2.0.0) (2027-01-02)
+
+
+### ⚠ BREAKING CHANGES
+
+* remove build support from vpack
+
+### Features
+
+* add lazy loading on_keys/on_cmds, build support and refactor plugin API ([54aa658](https://github.com/X3ru4/nvim-setup/commit/54aa658c9bcb4562f2730547d7ce07e4d52d2abe))
+* **render-markdown:** add RenderMarkdown command to the plugin configuration. ([87a53ee](https://github.com/X3ru4/nvim-setup/commit/87a53ee758eddb80f0259b648c3af3122029fe3f))
+* **snippets:** add placeholder for count in Lua benchmark snippet ([5f613ac](https://github.com/X3ru4/nvim-setup/commit/5f613ac611618ed5965503e074bdd498ede68b59))
+* **tabline:** use fallback icon when MiniIcons is not available ([6316b87](https://github.com/X3ru4/nvim-setup/commit/6316b874ee99ec8562c7f0bea3834b0c65186d5f))
+* **vpack:** add lazy loading utilities and support for event/key/command triggers ([b117aa6](https://github.com/X3ru4/nvim-setup/commit/b117aa6dfad6c297a1e523480e641a4d78cef760))
+* **vpack:** auto-load plugin modules and expose vpack global ([6935f97](https://github.com/X3ru4/nvim-setup/commit/6935f971594cba8278f26521e229f5e947f4f730))
+* **vpack:** pass plug data to build functions and simplify load ([ad9639f](https://github.com/X3ru4/nvim-setup/commit/ad9639f9b934e36c99b6f7117a689ae05921d956))
+* **vpack:** support on_require plugin dependencies and track loaded plugins ([a6cc775](https://github.com/X3ru4/nvim-setup/commit/a6cc77543d5efa423e6612807e00e152361abd0f))
+
+
+### Bug Fixes
+
+* avoid truncating buffers before the current one when width is exceeded ([29d875e](https://github.com/X3ru4/nvim-setup/commit/29d875e712bb8c545d12463c2a49e963067e7643))
+* **base46:** correct theme loader reference from base47 to base46 ([909f84d](https://github.com/X3ru4/nvim-setup/commit/909f84da5b5724bc12a737b97cff359eb7594fb7))
+* **base46:** use everforest_light default and correct theme selection ([dffd5ac](https://github.com/X3ru4/nvim-setup/commit/dffd5ac65e11f6f0bae0a5c5720998301cf380c7))
+* **vpack:** correct on_cmds callback, track load state, forward build event ([b72d3ab](https://github.com/X3ru4/nvim-setup/commit/b72d3ab6699c1356e28133d0212b7bb9c9978993))
+
+
+### Code Refactoring
+
+* remove build support from vpack ([007fe27](https://github.com/X3ru4/nvim-setup/commit/007fe27ec98e68f6bdb49a2c0c0e89c932f11aac))
+
 ## [1.25.0](https://github.com/X3ru4/nvim-setup/compare/v1.24.0...v1.25.0) (2026-12-28)
 
 
