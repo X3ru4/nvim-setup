@@ -3,6 +3,7 @@ vpack.add('https://github.com/MeanderingProgrammer/render-markdown.nvim', {
 		event = 'FileType',
 		pattern = 'markdown',
 	},
+	on_cmds = { cmd = 'RenderMarkdown' },
 	module = 'render-markdown',
 	---@module 'render-markdown'
 	---@type render.md.UserConfig
